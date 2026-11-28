@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marketflow-v2';
+const CACHE_NAME = 'marketflow-v3';
 const ASSETS = [
   '/marketflow/',
   '/marketflow/index.html',
@@ -37,7 +37,6 @@ self.addEventListener('fetch', (event) => {
       }
       // Sinon on va la chercher sur le réseau
       return fetch(event.request).then((networkResponse) => {
-        // Optionnel : on pourrait mettre en cache les nouvelles ressources ici
         return networkResponse;
       }).catch(() => {
         // Si le réseau échoue et qu'on n'a pas la ressource, on affiche une erreur
