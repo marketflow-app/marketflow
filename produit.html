@@ -16,16 +16,17 @@
             font-size: 10px; display: flex; align-items: center; justify-content: center;
             font-weight: bold;
         }
-        .size-btn.active, .color-btn.active {
-            border-color: #7c3aed;
-            background-color: #f3e8ff;
-            color: #7c3aed;
+        .size-btn.active, .color-btn.active { border-color: #7c3aed; background-color: #f3e8ff; color: #7c3aed; }
+        
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
         }
+        .animate-bounce-slow { animation: bounce-slow 3s ease-in-out infinite; }
     </style>
 </head>
 <body class="pb-24">
 
-    <!-- En-tête simplifié -->
     <header class="purple-gradient text-white p-4 flex items-center gap-3 sticky top-0 z-40">
         <button onclick="window.location.href='index.html'" class="p-2">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
@@ -33,19 +34,15 @@
         <h1 class="text-lg font-bold">Détail du produit</h1>
     </header>
 
-    <!-- Contenu du produit -->
     <div id="product-detail" class="pb-6">
         <p class="text-center text-gray-500 py-10">Chargement...</p>
     </div>
 
-    <!-- Section des Avis -->
     <div class="bg-white rounded-t-3xl p-6 shadow-sm mb-4 mx-4">
         <div class="flex justify-between items-center mb-4">
             <h3 class="text-xl font-bold text-gray-800">Avis clients</h3>
             <span id="average-rating" class="text-sm font-bold text-gray-500">0/5</span>
         </div>
-        
-        <!-- Formulaire d'avis -->
         <div class="bg-gray-50 p-4 rounded-xl mb-4">
             <p class="text-sm font-bold text-gray-700 mb-2">Laisser un avis</p>
             <div class="flex gap-1 mb-3" id="star-rating-input">
@@ -59,14 +56,16 @@
             <textarea id="review-comment" placeholder="Ton commentaire..." rows="2" class="w-full p-2 border border-gray-300 rounded-lg text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
             <button onclick="submitReview()" class="w-full bg-purple-100 text-purple-700 font-bold py-2 rounded-lg text-sm active:scale-95 transition">Envoyer l'avis</button>
         </div>
-
-        <!-- Liste des avis -->
         <div id="reviews-list" class="space-y-3">
             <p class="text-center text-gray-400 text-sm">Chargement des avis...</p>
         </div>
     </div>
 
-    <!-- Barre de navigation en bas -->
+    <!-- Bouton WhatsApp Flottant -->
+    <a href="https://wa.me/2250500358993?text=Bonjour%20Marketflow%20!%20J'ai%20une%20question%20concernant%20ma%20commande." target="_blank" class="fixed bottom-20 right-4 z-[90] bg-green-500 text-white p-4 rounded-full shadow-lg shadow-green-200 active:scale-90 transition flex items-center justify-center animate-bounce-slow">
+        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+
     <nav class="fixed bottom-0 w-full bg-white border-t border-gray-200 flex justify-around py-3 z-50">
         <a href="index.html" class="text-gray-400 flex flex-col items-center">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
@@ -81,58 +80,30 @@
 
     <script type="module">
         import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
-
         const SUPABASE_URL = 'https://yhjztyveqjptqvbozyqu.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_UbrfniqRP6waSl1gHOXErw_dXeGDlUL';
         const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // --- GESTION DU PANIER (lecture seule ici) ---
         let cart = JSON.parse(localStorage.getItem('marketflow_cart')) || [];
-        
         function updateCartBadge() {
             const badge = document.getElementById('cart-badge');
             const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-            if (totalItems > 0) {
-                badge.textContent = totalItems;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
+            if (totalItems > 0) { badge.textContent = totalItems; badge.classList.remove('hidden'); } 
+            else { badge.classList.add('hidden'); }
         }
         updateCartBadge();
 
-        // Rediriger vers le panier (on retourne à l'accueil avec le panier ouvert)
-        window.openCartFromDetail = function() {
-            window.location.href = 'index.html?openCart=true';
-        }
+        window.openCartFromDetail = function() { window.location.href = 'index.html?openCart=true'; }
 
-        // --- RÉCUPÉRER L'ID DU PRODUIT DANS L'URL ---
         const urlParams = new URLSearchParams(window.location.search);
         const productId = urlParams.get('id');
+        let selectedSize = null; let selectedColor = null; let currentProduct = null;
 
-        let selectedSize = null;
-        let selectedColor = null;
-        let currentProduct = null;
-
-        // --- CHARGER LE PRODUIT ---
         async function loadProduct() {
             const container = document.getElementById('product-detail');
-            
-            if (!productId) {
-                container.innerHTML = '<p class="text-center text-gray-500 py-10">Aucun produit sélectionné.</p>';
-                return;
-            }
-
-            const { data: product, error } = await supabase
-                .from('products')
-                .select('*')
-                .eq('id', productId)
-                .single();
-
-            if (error || !product) {
-                container.innerHTML = '<p class="text-center text-red-500 py-10">Produit introuvable.</p>';
-                return;
-            }
+            if (!productId) { container.innerHTML = '<p class="text-center text-gray-500 py-10">Aucun produit sélectionné.</p>'; return; }
+            const { data: product, error } = await supabase.from('products').select('*').eq('id', productId).single();
+            if (error || !product) { container.innerHTML = '<p class="text-center text-red-500 py-10">Produit introuvable.</p>'; return; }
 
             currentProduct = product;
             const sizes = product.sizes ? product.sizes.split(',').map(s => s.trim()) : [];
@@ -142,167 +113,80 @@
                 ? `<img src="${product.image_url}" alt="${product.name}" class="w-full h-full object-cover">` 
                 : `<div class="w-full h-full flex items-center justify-center bg-gray-100"><span class="text-8xl">👟</span></div>`;
 
-            // Générer les boutons de taille
             let sizesHtml = '';
             if (sizes.length > 0) {
-                sizesHtml = `
-                    <div class="mt-4">
-                        <p class="text-sm font-bold text-gray-700 mb-2">Taille</p>
-                        <div class="flex gap-2 flex-wrap">
-                            ${sizes.map((size) => `
-                                <button onclick="selectSize('${size}', this)" class="size-btn border-2 border-gray-200 rounded-xl px-4 py-2 text-sm font-medium text-gray-600 active:scale-95 transition">${size}</button>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
+                sizesHtml = `<div class="mt-4"><p class="text-sm font-bold text-gray-700 mb-2">Taille</p><div class="flex gap-2 flex-wrap">${sizes.map((size) => `<button onclick="selectSize('${size}', this)" class="size-btn border-2 border-gray-200 rounded-xl px-4 py-2 text-sm font-medium text-gray-600 active:scale-95 transition">${size}</button>`).join('')}</div></div>`;
             }
-
-            // Générer les boutons de couleur
             let colorsHtml = '';
             if (colors.length > 0) {
-                colorsHtml = `
-                    <div class="mt-4">
-                        <p class="text-sm font-bold text-gray-700 mb-2">Couleur</p>
-                        <div class="flex gap-2 flex-wrap">
-                            ${colors.map((color) => `
-                                <button onclick="selectColor('${color}', this)" class="color-btn border-2 border-gray-200 rounded-xl px-4 py-2 text-sm font-medium text-gray-600 active:scale-95 transition">${color}</button>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
+                colorsHtml = `<div class="mt-4"><p class="text-sm font-bold text-gray-700 mb-2">Couleur</p><div class="flex gap-2 flex-wrap">${colors.map((color) => `<button onclick="selectColor('${color}', this)" class="color-btn border-2 border-gray-200 rounded-xl px-4 py-2 text-sm font-medium text-gray-600 active:scale-95 transition">${color}</button>`).join('')}</div></div>`;
             }
 
             container.innerHTML = `
-                <!-- Image -->
-                <div class="bg-white w-full h-72 overflow-hidden">
-                    ${imageHtml}
-                </div>
-
-                <!-- Infos -->
+                <div class="bg-white w-full h-72 overflow-hidden">${imageHtml}</div>
                 <div class="bg-white rounded-t-3xl -mt-6 relative p-6 shadow-sm">
                     <div class="flex justify-between items-start">
                         <div>
                             <h1 class="text-2xl font-bold text-gray-800">${product.name}</h1>
-                            <p class="text-purple-600 font-bold text-2xl mt-1">${product.price} $</p>
+                            <p class="text-purple-600 font-bold text-2xl mt-1">${product.price} FCFA</p>
                         </div>
                         <span class="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">${product.category || 'Produit'}</span>
                     </div>
-
-                    <!-- Description -->
                     <div class="mt-4">
                         <p class="text-sm font-bold text-gray-700 mb-1">Description</p>
                         <p class="text-gray-500 text-sm leading-relaxed">${product.description || 'Aucune description disponible pour ce produit.'}</p>
                     </div>
-
                     ${sizesHtml}
                     ${colorsHtml}
-
-                    <!-- Bouton Ajouter au panier -->
-                    <button onclick="addToCartDetail()" class="w-full purple-gradient text-white font-bold py-4 rounded-xl mt-6 active:scale-95 transition">
-                        Ajouter au panier
-                    </button>
-                </div>
-            `;
+                    <button onclick="addToCartDetail()" class="w-full purple-gradient text-white font-bold py-4 rounded-xl mt-6 active:scale-95 transition">Ajouter au panier</button>
+                </div>`;
         }
 
-        // --- SÉLECTION TAILLE / COULEUR ---
         window.selectSize = function(size, btn) {
             document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            selectedSize = size;
+            btn.classList.add('active'); selectedSize = size;
         }
-
         window.selectColor = function(color, btn) {
             document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            selectedColor = color;
+            btn.classList.add('active'); selectedColor = color;
         }
 
-        // --- AJOUTER AU PANIER ---
         window.addToCartDetail = function() {
             if (!currentProduct) return;
-
-            // Vérifier si des tailles/couleurs sont disponibles et non sélectionnées
             const hasSizes = currentProduct.sizes && currentProduct.sizes.trim() !== '';
             const hasColors = currentProduct.colors && currentProduct.colors.trim() !== '';
+            if (hasSizes && !selectedSize) { alert("Veuillez choisir une taille."); return; }
+            if (hasColors && !selectedColor) { alert("Veuillez choisir une couleur."); return; }
 
-            if (hasSizes && !selectedSize) {
-                alert("Veuillez choisir une taille.");
-                return;
-            }
-            if (hasColors && !selectedColor) {
-                alert("Veuillez choisir une couleur.");
-                return;
-            }
-
-            // On crée un identifiant unique pour le panier (produit + taille + couleur)
             const cartItemId = `${currentProduct.id}-${selectedSize || 'none'}-${selectedColor || 'none'}`;
-
-            // On recharge le panier depuis le localStorage
             let currentCart = JSON.parse(localStorage.getItem('marketflow_cart')) || [];
-
             const existing = currentCart.find(item => item.cartItemId === cartItemId);
-            if (existing) {
-                existing.quantity += 1;
-            } else {
-                currentCart.push({
-                    ...currentProduct,
-                    cartItemId: cartItemId,
-                    selectedSize: selectedSize,
-                    selectedColor: selectedColor,
-                    quantity: 1
-                });
+            if (existing) { existing.quantity += 1; } 
+            else {
+                currentCart.push({ ...currentProduct, cartItemId: cartItemId, selectedSize: selectedSize, selectedColor: selectedColor, quantity: 1 });
             }
-
             localStorage.setItem('marketflow_cart', JSON.stringify(currentCart));
-            
-            // Mettre à jour le badge
-            cart = currentCart;
-            updateCartBadge();
-
+            cart = currentCart; updateCartBadge();
             alert(`${currentProduct.name} ajouté au panier !`);
         }
 
-        // --- GESTION DES AVIS ---
-        let selectedRating = 5; // Par défaut 5 étoiles
-
+        let selectedRating = 5;
         window.setRating = function(value) {
             selectedRating = value;
             document.querySelectorAll('.star-btn').forEach(btn => {
-                if (parseInt(btn.dataset.value) <= value) {
-                    btn.classList.remove('text-gray-300');
-                    btn.classList.add('text-yellow-400');
-                } else {
-                    btn.classList.add('text-gray-300');
-                    btn.classList.remove('text-yellow-400');
-                }
+                if (parseInt(btn.dataset.value) <= value) { btn.classList.remove('text-gray-300'); btn.classList.add('text-yellow-400'); } 
+                else { btn.classList.add('text-gray-300'); btn.classList.remove('text-yellow-400'); }
             });
         }
 
         async function loadReviews() {
             const container = document.getElementById('reviews-list');
             const ratingDisplay = document.getElementById('average-rating');
-
             if (!productId) return;
+            const { data: reviews, error } = await supabase.from('reviews').select('*').eq('product_id', productId).order('created_at', { ascending: false });
+            if (error) { container.innerHTML = `<p class="text-red-500 text-sm">Erreur: ${error.message}</p>`; return; }
+            if (!reviews || reviews.length === 0) { container.innerHTML = '<p class="text-center text-gray-400 text-sm">Aucun avis pour le moment.</p>'; ratingDisplay.textContent = 'Nouveau'; return; }
 
-            const { data: reviews, error } = await supabase
-                .from('reviews')
-                .select('*')
-                .eq('product_id', productId)
-                .order('created_at', { ascending: false });
-
-            if (error) {
-                container.innerHTML = `<p class="text-red-500 text-sm">Erreur: ${error.message}</p>`;
-                return;
-            }
-
-            if (!reviews || reviews.length === 0) {
-                container.innerHTML = '<p class="text-center text-gray-400 text-sm">Aucun avis pour le moment.</p>';
-                ratingDisplay.textContent = 'Nouveau';
-                return;
-            }
-
-            // Calcul de la moyenne
             const total = reviews.reduce((sum, r) => sum + r.rating, 0);
             const average = (total / reviews.length).toFixed(1);
             ratingDisplay.textContent = `${average}/5 (${reviews.length} avis)`;
@@ -312,7 +196,6 @@
             reviews.forEach(review => {
                 const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
                 const date = new Date(review.created_at).toLocaleDateString('fr-FR');
-                
                 container.innerHTML += `
                     <div class="bg-gray-50 p-3 rounded-xl">
                         <div class="flex justify-between items-center mb-1">
@@ -321,49 +204,21 @@
                         </div>
                         <p class="text-yellow-500 text-sm mb-1">${stars}</p>
                         <p class="text-sm text-gray-600">${review.comment}</p>
-                    </div>
-                `;
+                    </div>`;
             });
         }
 
         window.submitReview = async function() {
             const name = document.getElementById('review-name').value.trim();
             const comment = document.getElementById('review-comment').value.trim();
-
-            if (!name) {
-                alert("Veuillez entrer votre nom.");
-                return;
-            }
-
-            const { error } = await supabase
-                .from('reviews')
-                .insert([
-                    {
-                        product_id: productId,
-                        customer_name: name,
-                        rating: selectedRating,
-                        comment: comment || 'Pas de commentaire.'
-                    }
-                ]);
-
-            if (error) {
-                alert("Erreur lors de l'envoi de l'avis: " + error.message);
-                return;
-            }
-
-            // On vide les champs et on recharge les avis
-            document.getElementById('review-name').value = '';
-            document.getElementById('review-comment').value = '';
-            alert("Merci pour ton avis !");
-            loadReviews();
+            if (!name) { alert("Veuillez entrer votre nom."); return; }
+            const { error } = await supabase.from('reviews').insert([{ product_id: productId, customer_name: name, rating: selectedRating, comment: comment || 'Pas de commentaire.' }]);
+            if (error) { alert("Erreur lors de l'envoi de l'avis: " + error.message); return; }
+            document.getElementById('review-name').value = ''; document.getElementById('review-comment').value = '';
+            alert("Merci pour ton avis !"); loadReviews();
         }
 
-        // Initialisation
-        loadProduct();
-        loadReviews();
-        // Activer 5 étoiles par défaut visuellement
-        setTimeout(() => { setRating(5); }, 100);
+        loadProduct(); loadReviews(); setTimeout(() => { setRating(5); }, 100);
     </script>
-
 </body>
 </html>
