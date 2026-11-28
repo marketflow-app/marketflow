@@ -37,7 +37,6 @@
         }
         .category-active span { color: white; }
         
-        /* Animation pour le carrousel */
         .carousel-container {
             display: flex;
             overflow-x: auto;
@@ -51,7 +50,6 @@
             flex: 0 0 100%;
         }
         
-        /* Effet au survol des cartes produits */
         .product-card {
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
@@ -161,7 +159,7 @@
             <div class="border-t pt-4">
                 <div class="flex justify-between items-center mb-4">
                     <span class="font-bold text-gray-800">Total</span>
-                    <span id="cart-total" class="font-bold text-purple-600 text-xl">0 $</span>
+                    <span id="cart-total" class="font-bold text-purple-600 text-xl">0 FCFA</span>
                 </div>
                 <button onclick="openCheckout()" class="w-full purple-gradient text-white font-bold py-3 rounded-xl active:scale-95 transition shadow-lg shadow-purple-200">Passer Commande</button>
             </div>
@@ -204,7 +202,7 @@
                 <div class="bg-gray-50 p-4 rounded-xl">
                     <div class="flex justify-between items-center">
                         <span class="font-bold text-gray-800">Total à payer</span>
-                        <span id="checkout-total" class="font-bold text-purple-600 text-xl">0 $</span>
+                        <span id="checkout-total" class="font-bold text-purple-600 text-xl">0 FCFA</span>
                     </div>
                 </div>
                 <button type="submit" id="submit-btn" class="w-full purple-gradient text-white font-bold py-3 rounded-xl active:scale-95 transition shadow-lg shadow-purple-200">Confirmer la commande</button>
@@ -279,7 +277,6 @@
             localStorage.setItem('marketflow_cart', JSON.stringify(cart));
             updateCartUI();
             
-            // Petit effet visuel sur le bouton panier
             const badge = document.getElementById('cart-badge');
             badge.classList.add('scale-125');
             setTimeout(() => badge.classList.remove('scale-125'), 200);
@@ -304,7 +301,7 @@
             
             if (cart.length === 0) {
                 container.innerHTML = '<p class="text-center text-gray-500 py-4">Votre panier est vide.</p>';
-                totalElement.textContent = '0 $';
+                totalElement.textContent = '0 FCFA';
                 return;
             }
 
@@ -323,7 +320,7 @@
                         <div class="flex-grow">
                             <h4 class="font-semibold text-sm text-gray-800">${item.name}</h4>
                             <p class="text-xs text-gray-500">${sizeInfo}${colorInfo}</p>
-                            <p class="text-purple-600 font-bold text-sm">${item.price} $</p>
+                            <p class="text-purple-600 font-bold text-sm">${item.price} FCFA</p>
                         </div>
                         <div class="flex items-center gap-2 bg-white rounded-lg border border-gray-200 p-1">
                             <button onclick="changeQuantity(${index}, -1)" class="w-6 h-6 flex items-center justify-center text-gray-500 hover:text-purple-600">-</button>
@@ -334,7 +331,7 @@
                 `;
             });
 
-            totalElement.textContent = `${total.toFixed(2)} $`;
+            totalElement.textContent = `${Math.round(total)} FCFA`;
         }
 
         window.changeQuantity = function(index, delta) {
@@ -355,7 +352,7 @@
             }
             closeCart();
             const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            document.getElementById('checkout-total').textContent = `${total.toFixed(2)} $`;
+            document.getElementById('checkout-total').textContent = `${Math.round(total)} FCFA`;
             document.getElementById('checkout-modal').classList.remove('hidden');
             document.getElementById('checkout-modal').classList.add('flex');
         }
@@ -395,7 +392,7 @@
                         customer_name: name,
                         customer_phone: phone,
                         customer_address: address,
-                        total_amount: total,
+                        total_amount: Math.round(total),
                         items: itemsForDb,
                         payment_method: paymentMethod,
                         status: 'pending'
@@ -413,14 +410,14 @@
             // 2. Envoyer la notification par email
             try {
                 const itemsList = cart.map(item => 
-                    `${item.quantity}x ${item.name}${item.selectedSize ? ' (Taille: ' + item.selectedSize + ')' : ''}${item.selectedColor ? ' (' + item.selectedColor + ')' : ''} - ${item.price} $`
+                    `${item.quantity}x ${item.name}${item.selectedSize ? ' (Taille: ' + item.selectedSize + ')' : ''}${item.selectedColor ? ' (' + item.selectedColor + ')' : ''} - ${item.price} FCFA`
                 ).join('\n');
 
                 await emailjs.send("service_p9j63n9", "template_qnr5lgq", {
                     customer_name: name,
                     customer_phone: phone,
                     customer_address: address,
-                    total_amount: total.toFixed(2),
+                    total_amount: `${Math.round(total)} FCFA`,
                     items_list: itemsList,
                     payment_method: paymentMethod,
                     order_date: new Date().toLocaleString('fr-FR')
@@ -429,11 +426,11 @@
                 console.error('Erreur envoi email:', emailError);
             }
 
-            // 3. Préparer le message WhatsApp (SANS EMOJIS)
+            // 3. Préparer le message WhatsApp
             let whatsappUrl = '';
             if (paymentMethod === 'WhatsApp') {
                 const itemsList = cart.map(item => 
-                    `${item.quantity}x ${item.name}${item.selectedSize ? ' (Taille: ' + item.selectedSize + ')' : ''}${item.selectedColor ? ' (' + item.selectedColor + ')' : ''} - ${item.price} $`
+                    `${item.quantity}x ${item.name}${item.selectedSize ? ' (Taille: ' + item.selectedSize + ')' : ''}${item.selectedColor ? ' (' + item.selectedColor + ')' : ''} - ${item.price} FCFA`
                 ).join('\n');
                 
                 const whatsappMessage = encodeURIComponent(
@@ -442,7 +439,7 @@
                     `Telephone : ${phone}\n` +
                     `Adresse : ${address}\n\n` +
                     `Articles :\n${itemsList}\n\n` +
-                    `Total : ${total.toFixed(2)} $\n\n` +
+                    `Total : ${Math.round(total)} FCFA\n\n` +
                     `Merci de me confirmer la disponibilité et les modalités de paiement.`
                 );
                 whatsappUrl = `https://wa.me/2250500358993?text=${whatsappMessage}`;
@@ -487,7 +484,7 @@
             const { data: products, error } = await supabase
                 .from('products')
                 .select('*')
-                .order('id', { ascending: false }); // Les plus récents en premier
+                .order('id', { ascending: false });
 
             if (error) {
                 console.error('Erreur Supabase:', error);
@@ -520,7 +517,6 @@
 
                 const productJson = JSON.stringify(product).replace(/"/g, '&quot;');
                 
-                // Vérifier si le produit est déjà en favori
                 let favorites = JSON.parse(localStorage.getItem('marketflow_favorites')) || [];
                 const isFav = favorites.includes(product.id);
                 const heartColor = isFav ? 'text-red-500' : 'text-gray-400';
@@ -528,7 +524,6 @@
                 grid.innerHTML += `
                     <div onclick="window.location.href='produit.html?id=${product.id}'" class="product-card bg-white p-3 rounded-2xl shadow-sm border border-gray-100 cursor-pointer relative">
                         
-                        <!-- Bouton Favori -->
                         <button onclick="event.stopPropagation(); toggleFavorite(${product.id}, this)" class="absolute top-2 right-2 z-10 bg-white/80 backdrop-blur-sm p-1.5 rounded-full shadow-sm">
                             <svg class="w-5 h-5 ${heartColor}" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
                         </button>
@@ -537,7 +532,7 @@
                             ${imageHtml}
                         </div>
                         <h4 class="font-semibold text-sm text-gray-800 truncate">${product.name}</h4>
-                        <p class="text-purple-600 font-bold mt-1">${product.price} $</p>
+                        <p class="text-purple-600 font-bold mt-1">${product.price} FCFA</p>
                         <button onclick="event.stopPropagation(); addToCart(${productJson})" class="w-full mt-3 bg-purple-50 text-purple-700 font-bold py-2 rounded-lg text-sm active:scale-95 transition hover:bg-purple-100">Ajouter</button>
                     </div>
                 `;
@@ -549,11 +544,9 @@
             let favorites = JSON.parse(localStorage.getItem('marketflow_favorites')) || [];
             
             if (favorites.includes(id)) {
-                // Retirer des favoris
                 favorites = favorites.filter(favId => favId !== id);
                 btnElement.innerHTML = `<svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>`;
             } else {
-                // Ajouter aux favoris
                 favorites.push(id);
                 btnElement.innerHTML = `<svg class="w-5 h-5 text-red-500" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>`;
             }
