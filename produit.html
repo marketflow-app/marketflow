@@ -122,6 +122,16 @@
                 colorsHtml = `<div class="mt-4"><p class="text-sm font-bold text-gray-700 mb-2">Couleur</p><div class="flex gap-2 flex-wrap">${colors.map((color) => `<button onclick="selectColor('${color}', this)" class="color-btn border-2 border-gray-200 rounded-xl px-4 py-2 text-sm font-medium text-gray-600 active:scale-95 transition">${color}</button>`).join('')}</div></div>`;
             }
 
+            // GESTION DU STOCK
+            const stock = product.stock !== undefined && product.stock !== null ? product.stock : 10;
+            const isOutOfStock = stock <= 0;
+            const stockText = isOutOfStock ? 'Rupture de stock' : `${stock} en stock`;
+            const stockColor = isOutOfStock ? 'text-red-500' : 'text-green-600';
+            
+            const addToCartBtn = isOutOfStock 
+                ? `<button disabled class="w-full bg-gray-200 text-gray-400 font-bold py-4 rounded-xl mt-6 cursor-not-allowed">Rupture de stock</button>`
+                : `<button onclick="addToCartDetail()" class="w-full purple-gradient text-white font-bold py-4 rounded-xl mt-6 active:scale-95 transition">Ajouter au panier</button>`;
+
             container.innerHTML = `
                 <div class="bg-white w-full h-72 overflow-hidden">${imageHtml}</div>
                 <div class="bg-white rounded-t-3xl -mt-6 relative p-6 shadow-sm">
@@ -129,6 +139,7 @@
                         <div>
                             <h1 class="text-2xl font-bold text-gray-800">${product.name}</h1>
                             <p class="text-purple-600 font-bold text-2xl mt-1">${product.price} FCFA</p>
+                            <p class="text-sm ${stockColor} font-semibold mt-1">${stockText}</p>
                         </div>
                         <span class="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">${product.category || 'Produit'}</span>
                     </div>
@@ -138,7 +149,7 @@
                     </div>
                     ${sizesHtml}
                     ${colorsHtml}
-                    <button onclick="addToCartDetail()" class="w-full purple-gradient text-white font-bold py-4 rounded-xl mt-6 active:scale-95 transition">Ajouter au panier</button>
+                    ${addToCartBtn}
                 </div>`;
         }
 
@@ -160,8 +171,15 @@
 
             const cartItemId = `${currentProduct.id}-${selectedSize || 'none'}-${selectedColor || 'none'}`;
             let currentCart = JSON.parse(localStorage.getItem('marketflow_cart')) || [];
+            
             const existing = currentCart.find(item => item.cartItemId === cartItemId);
-            if (existing) { existing.quantity += 1; } 
+            if (existing) { 
+                if (currentProduct.stock !== undefined && existing.quantity >= currentProduct.stock) {
+                    alert("Vous avez atteint la quantité maximale disponible en stock.");
+                    return;
+                }
+                existing.quantity += 1; 
+            } 
             else {
                 currentCart.push({ ...currentProduct, cartItemId: cartItemId, selectedSize: selectedSize, selectedColor: selectedColor, quantity: 1 });
             }
