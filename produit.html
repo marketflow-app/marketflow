@@ -18,6 +18,19 @@
         }
         .size-btn.active, .color-btn.active { border-color: #7c3aed; background-color: #f3e8ff; color: #7c3aed; }
         
+        /* Carrousel */
+        .carousel-images {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+        .carousel-images::-webkit-scrollbar { display: none; }
+        .carousel-image-item {
+            scroll-snap-align: start;
+            flex: 0 0 100%;
+        }
+        
         @keyframes bounce-slow {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-5px); }
@@ -109,9 +122,20 @@
             const sizes = product.sizes ? product.sizes.split(',').map(s => s.trim()) : [];
             const colors = product.colors ? product.colors.split(',').map(c => c.trim()) : [];
 
-            const imageHtml = product.image_url 
-                ? `<img src="${product.image_url}" alt="${product.name}" class="w-full h-full object-cover">` 
-                : `<div class="w-full h-full flex items-center justify-center bg-gray-100"><span class="text-8xl">👟</span></div>`;
+            // GESTION DES IMAGES (Carrousel)
+            let imagesToDisplay = [];
+            if (product.images && product.images.length > 0) {
+                imagesToDisplay = product.images;
+            } else if (product.image_url) {
+                imagesToDisplay = [product.image_url];
+            }
+
+            let carouselHtml = '';
+            if (imagesToDisplay.length > 0) {
+                carouselHtml = `<div class="carousel-images">${imagesToDisplay.map(img => `<div class="carousel-image-item h-72 bg-white"><img src="${img}" class="w-full h-full object-cover"></div>`).join('')}</div>`;
+            } else {
+                carouselHtml = `<div class="bg-gray-100 w-full h-72 flex items-center justify-center"><span class="text-8xl">👟</span></div>`;
+            }
 
             let sizesHtml = '';
             if (sizes.length > 0) {
@@ -122,7 +146,6 @@
                 colorsHtml = `<div class="mt-4"><p class="text-sm font-bold text-gray-700 mb-2">Couleur</p><div class="flex gap-2 flex-wrap">${colors.map((color) => `<button onclick="selectColor('${color}', this)" class="color-btn border-2 border-gray-200 rounded-xl px-4 py-2 text-sm font-medium text-gray-600 active:scale-95 transition">${color}</button>`).join('')}</div></div>`;
             }
 
-            // GESTION DU STOCK
             const stock = product.stock !== undefined && product.stock !== null ? product.stock : 10;
             const isOutOfStock = stock <= 0;
             const stockText = isOutOfStock ? 'Rupture de stock' : `${stock} en stock`;
@@ -133,7 +156,7 @@
                 : `<button onclick="addToCartDetail()" class="w-full purple-gradient text-white font-bold py-4 rounded-xl mt-6 active:scale-95 transition">Ajouter au panier</button>`;
 
             container.innerHTML = `
-                <div class="bg-white w-full h-72 overflow-hidden">${imageHtml}</div>
+                ${carouselHtml}
                 <div class="bg-white rounded-t-3xl -mt-6 relative p-6 shadow-sm">
                     <div class="flex justify-between items-start">
                         <div>
@@ -145,7 +168,7 @@
                     </div>
                     <div class="mt-4">
                         <p class="text-sm font-bold text-gray-700 mb-1">Description</p>
-                        <p class="text-gray-500 text-sm leading-relaxed">${product.description || 'Aucune description disponible pour ce produit.'}</p>
+                        <p class="text-gray-500 text-sm leading-relaxed whitespace-pre-line">${product.description || 'Aucune description disponible pour ce produit.'}</p>
                     </div>
                     ${sizesHtml}
                     ${colorsHtml}
