@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketflow - Devenir Vendeur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f9fafb; }
+        .purple-gradient { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); }
+    </style>
+</head>
+<body class="pb-24">
+
+    <header class="purple-gradient text-white p-4 flex items-center gap-3 sticky top-0 z-40">
+        <button onclick="window.location.href='index.html'" class="p-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        </button>
+        <h1 class="text-lg font-bold">Devenir Vendeur</h1>
+    </header>
+
+    <div class="p-6">
+        <div class="bg-white p-6 rounded-3xl shadow-sm text-center mb-6">
+            <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            </div>
+            <h2 class="text-xl font-bold text-gray-800 mb-2">Vendez vos produits sur Marketflow</h2>
+            <p class="text-gray-500 text-sm">Rejoignez notre communauté de vendeurs et touchez des milliers de clients.</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl shadow-sm">
+            <h3 class="font-bold text-gray-800 mb-4">Formulaire de candidature</h3>
+            <form id="seller-form" onsubmit="submitSellerForm(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nom de la boutique</label>
+                    <input type="text" id="shop-name" required class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Ex: Jean Sneakers">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Votre nom complet</label>
+                    <input type="text" id="seller-name" required class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Ex: Jean Dupont">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Numéro de téléphone (WhatsApp)</label>
+                    <input type="tel" id="seller-phone" required class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Ex: +225 01 02 03 04 05">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Que voulez-vous vendre ?</label>
+                    <textarea id="seller-products" required rows="3" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Ex: Sneakers, sacs à main, montres..."></textarea>
+                </div>
+                <button type="submit" class="w-full purple-gradient text-white font-bold py-3 rounded-xl active:scale-95 transition shadow-lg shadow-purple-200">Envoyer ma candidature</button>
+            </form>
+            <p class="text-xs text-gray-400 text-center mt-4">Nous vous contacterons sous 48h pour valider votre compte.</p>
+        </div>
+    </div>
+
+    <nav class="fixed bottom-0 w-full bg-white border-t border-gray-200 flex justify-around py-3 z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+        <a href="index.html" class="text-gray-400 flex flex-col items-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            <span class="text-xs mt-1 font-medium">Accueil</span>
+        </a>
+        <a href="vendeurs.html" class="text-purple-600 flex flex-col items-center">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"></path></svg>
+            <span class="text-xs mt-1 font-medium">Vendeurs</span>
+        </a>
+        <a href="index.html" onclick="localStorage.setItem('openCart', 'true')" class="text-gray-400 flex flex-col items-center relative">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            <span class="text-xs mt-1 font-medium">Panier</span>
+        </a>
+        <a href="profil.html" class="text-gray-400 flex flex-col items-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            <span class="text-xs mt-1 font-medium">Profil</span>
+        </a>
+    </nav>
+
+    <script>
+        window.submitSellerForm = function(event) {
+            event.preventDefault();
+            
+            const shopName = document.getElementById('shop-name').value;
+            const sellerName = document.getElementById('seller-name').value;
+            const sellerPhone = document.getElementById('seller-phone').value;
+            const sellerProducts = document.getElementById('seller-products').value;
+
+            // Préparer le message WhatsApp
+            const message = encodeURIComponent(
+                `Bonjour Marketflow ! Je souhaite devenir vendeur.\n\n` +
+                `🏪 Boutique : ${shopName}\n` +
+                `👤 Nom : ${sellerName}\n` +
+                `📞 Téléphone : ${sellerPhone}\n\n` +
+                `📦 Produits :\n${sellerProducts}`
+            );
+
+            // Rediriger vers WhatsApp
+            window.location.href = `https://wa.me/2250500358993?text=${message}`;
+        }
+    </script>
+</body>
+</html>
