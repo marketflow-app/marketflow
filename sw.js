@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marketflow-v9';
+const CACHE_NAME = 'marketflow-v10';
 const ASSETS = [
   '/marketflow/',
   '/marketflow/index.html',
