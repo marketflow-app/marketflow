@@ -188,10 +188,8 @@
             <h3 class="text-2xl font-bold text-gray-800 mb-2">Commande Placée !</h3>
             <p class="text-gray-500 mb-6">Votre commande a été enregistrée avec succès.</p>
             
-            <!-- Bouton d'action principal (WhatsApp ou Retour) -->
             <button id="success-action-btn" onclick="closeSuccess()" class="w-full purple-gradient text-white font-bold py-3 rounded-xl active:scale-95 transition">Retour à la boutique</button>
             
-            <!-- Bouton Suivi de commande (TOUJOURS visible) -->
             <a href="suivi.html" class="block w-full mt-3 text-purple-600 font-semibold text-sm hover:underline">Suivre ma commande</a>
         </div>
     </div>
@@ -207,9 +205,9 @@
             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
             <span class="text-[10px] mt-1 font-medium">Accueil</span>
         </a>
-        <a href="vendeurs.html" class="text-gray-400 flex flex-col items-center w-1/4">
+        <a href="vendeur.html" class="text-gray-400 flex flex-col items-center w-1/4">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-            <span class="text-[10px] mt-1 font-medium">Vendeurs</span>
+            <span class="text-[10px] mt-1 font-medium">Vendeur</span>
         </a>
         <a href="favoris.html" class="text-gray-400 flex flex-col items-center w-1/4">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
@@ -340,6 +338,11 @@
             const paymentMethod = document.getElementById('payment-method').value;
             const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
+            // --- RÉCUPÉRATION DU SELLER_ID (Premier produit du panier) ---
+            const firstProductId = cart[0].id;
+            const { data: productData } = await supabase.from('products').select('seller_id').eq('id', firstProductId).single();
+            const sellerId = productData ? productData.seller_id : null;
+
             const itemsForDb = cart.map(item => ({
                 id: item.id, name: item.name, price: item.price, quantity: item.quantity,
                 size: item.selectedSize || null, color: item.selectedColor || null
@@ -347,7 +350,9 @@
 
             const { error } = await supabase.from('orders').insert([{
                 customer_name: name, customer_phone: phone, customer_address: address,
-                total_amount: Math.round(total), items: itemsForDb, payment_method: paymentMethod, status: 'pending'
+                total_amount: Math.round(total), items: itemsForDb, payment_method: paymentMethod, 
+                status: 'pending',
+                seller_id: sellerId // On ajoute l'ID du vendeur
             }]);
 
             if (error) {
@@ -358,9 +363,9 @@
 
             // --- MISE À JOUR DES STOCKS ---
             for (const item of cart) {
-                const { data: productData } = await supabase.from('products').select('stock').eq('id', item.id).single();
-                if (productData && productData.stock !== null) {
-                    const newStock = Math.max(0, productData.stock - item.quantity);
+                const { data: stockData } = await supabase.from('products').select('stock').eq('id', item.id).single();
+                if (stockData && stockData.stock !== null) {
+                    const newStock = Math.max(0, stockData.stock - item.quantity);
                     await supabase.from('products').update({ stock: newStock }).eq('id', item.id);
                 }
             }
