@@ -258,7 +258,6 @@
                 imageUrl = urlData.publicUrl;
             }
 
-            // ON AJOUTE LE SELLER_ID ICI
             const { error } = await supabase.from('products').insert([{ 
                 name, description, price, stock, category, 
                 image_url: imageUrl, images: imageUrl ? [imageUrl] : [],
@@ -278,18 +277,23 @@
         async function loadMyOrders() {
             const container = document.getElementById('orders-list');
             
-            // Note : Pour l'instant, on récupère toutes les commandes.
-            // Plus tard, on filtrera pour ne garder que celles qui contiennent les produits de ce vendeur.
-            const { data: orders, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
+            const { data: orders, error } = await supabase
+                .from('orders')
+                .select('*')
+                .eq('seller_id', currentUser.id) // Filtre par vendeur
+                .order('created_at', { ascending: false });
             
             if (error) { container.innerHTML = `<p class="text-red-500">Erreur: ${error.message}</p>`; return; }
-            if (!orders || orders.length === 0) { container.innerHTML = '<p class="text-center text-gray-500">Aucune commande.</p>'; return; }
+            if (!orders || orders.length === 0) { container.innerHTML = '<p class="text-center text-gray-500">Aucune commande pour le moment.</p>'; return; }
 
             container.innerHTML = '';
             orders.forEach(order => {
-                // On vérifie si la commande contient un produit de ce vendeur
-                // (Cette logique sera affinée plus tard, pour l'instant on affiche tout pour tester)
                 const date = new Date(order.created_at).toLocaleDateString('fr-FR');
+                let itemsHtml = '';
+                if (Array.isArray(order.items)) {
+                    itemsHtml = order.items.map(item => `<li>${item.quantity}x ${item.name}</li>`).join('');
+                }
+                
                 container.innerHTML += `
                     <div class="bg-white p-4 rounded-2xl shadow-sm">
                         <div class="flex justify-between items-center mb-2">
@@ -297,7 +301,11 @@
                             <span class="text-xs text-gray-400">${date}</span>
                         </div>
                         <p class="text-sm text-gray-600">${order.customer_phone}</p>
-                        <p class="text-sm font-bold text-purple-600 mt-2">Total: ${order.total_amount} FCFA</p>
+                        <p class="text-sm text-gray-600 mb-2">${order.customer_address}</p>
+                        <div class="bg-gray-50 p-2 rounded-lg mb-2">
+                            <ul class="text-xs text-gray-600 list-disc list-inside">${itemsHtml}</ul>
+                        </div>
+                        <p class="text-sm font-bold text-purple-600">Total: ${order.total_amount} FCFA</p>
                     </div>`;
             });
         }
