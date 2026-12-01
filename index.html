@@ -420,7 +420,14 @@
 
         async function loadProducts() {
             const grid = document.getElementById('product-grid');
-            const { data: products, error } = await supabase.from('products').select('*').order('id', { ascending: false });
+            
+            const { data: products, error } = await supabase
+                .from('products')
+                .select(`
+                    *,
+                    profiles ( full_name )
+                `)
+                .order('id', { ascending: false });
 
             if (error) {
                 grid.innerHTML = `<div class="col-span-2 bg-red-100 text-red-700 p-4 rounded-xl text-sm"><p class="font-bold">Erreur</p><p>${error.message}</p></div>`; return;
@@ -450,6 +457,8 @@
                 const isOutOfStock = stock <= 0;
                 const stockText = isOutOfStock ? 'Rupture de stock' : `${stock} en stock`;
                 const stockColor = isOutOfStock ? 'text-red-500' : 'text-green-600';
+                
+                const shopName = product.profiles?.full_name || 'Marketflow';
 
                 grid.innerHTML += `
                     <div onclick="window.location.href='produit.html?id=${product.id}'" class="product-card bg-white p-3 rounded-2xl shadow-sm border border-gray-100 cursor-pointer relative ${isOutOfStock ? 'opacity-75' : ''}">
@@ -460,6 +469,7 @@
                             ${imageHtml}
                             ${isOutOfStock ? '<div class="absolute inset-0 bg-white/60 flex items-center justify-center"><span class="bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">Épuisé</span></div>' : ''}
                         </div>
+                        <p class="text-[10px] text-gray-400 font-medium truncate">🏪 ${shopName}</p>
                         <h4 class="font-semibold text-sm text-gray-800 truncate">${product.name}</h4>
                         <p class="text-purple-600 font-bold mt-1">${product.price} FCFA</p>
                         <p class="text-xs ${stockColor} font-semibold mt-1">${stockText}</p>
