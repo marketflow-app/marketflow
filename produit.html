@@ -19,17 +19,9 @@
         .size-btn.active, .color-btn.active { border-color: #7c3aed; background-color: #f3e8ff; color: #7c3aed; }
         
         /* Carrousel */
-        .carousel-images {
-            display: flex;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            scrollbar-width: none;
-        }
+        .carousel-images { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
         .carousel-images::-webkit-scrollbar { display: none; }
-        .carousel-image-item {
-            scroll-snap-align: start;
-            flex: 0 0 100%;
-        }
+        .carousel-image-item { scroll-snap-align: start; flex: 0 0 100%; }
         
         @keyframes bounce-slow {
             0%, 100% { transform: translateY(0); }
@@ -115,20 +107,26 @@
         async function loadProduct() {
             const container = document.getElementById('product-detail');
             if (!productId) { container.innerHTML = '<p class="text-center text-gray-500 py-10">Aucun produit sélectionné.</p>'; return; }
-            const { data: product, error } = await supabase.from('products').select('*').eq('id', productId).single();
+            
+            // On joint la table profiles
+            const { data: product, error } = await supabase
+                .from('products')
+                .select(`
+                    *,
+                    profiles ( full_name )
+                `)
+                .eq('id', productId)
+                .single();
+
             if (error || !product) { container.innerHTML = '<p class="text-center text-red-500 py-10">Produit introuvable.</p>'; return; }
 
             currentProduct = product;
             const sizes = product.sizes ? product.sizes.split(',').map(s => s.trim()) : [];
             const colors = product.colors ? product.colors.split(',').map(c => c.trim()) : [];
 
-            // GESTION DES IMAGES (Carrousel)
             let imagesToDisplay = [];
-            if (product.images && product.images.length > 0) {
-                imagesToDisplay = product.images;
-            } else if (product.image_url) {
-                imagesToDisplay = [product.image_url];
-            }
+            if (product.images && product.images.length > 0) { imagesToDisplay = product.images; }
+            else if (product.image_url) { imagesToDisplay = [product.image_url]; }
 
             let carouselHtml = '';
             if (imagesToDisplay.length > 0) {
@@ -150,6 +148,7 @@
             const isOutOfStock = stock <= 0;
             const stockText = isOutOfStock ? 'Rupture de stock' : `${stock} en stock`;
             const stockColor = isOutOfStock ? 'text-red-500' : 'text-green-600';
+            const shopName = product.profiles?.full_name || 'Marketflow';
             
             const addToCartBtn = isOutOfStock 
                 ? `<button disabled class="w-full bg-gray-200 text-gray-400 font-bold py-4 rounded-xl mt-6 cursor-not-allowed">Rupture de stock</button>`
@@ -162,6 +161,7 @@
                         <div>
                             <h1 class="text-2xl font-bold text-gray-800">${product.name}</h1>
                             <p class="text-purple-600 font-bold text-2xl mt-1">${product.price} FCFA</p>
+                            <p class="text-xs text-gray-500 mt-1">🏪 Vendu par : <span class="font-semibold text-gray-700">${shopName}</span></p>
                             <p class="text-sm ${stockColor} font-semibold mt-1">${stockText}</p>
                         </div>
                         <span class="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">${product.category || 'Produit'}</span>
