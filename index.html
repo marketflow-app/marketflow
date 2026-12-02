@@ -20,7 +20,7 @@
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
-        body { font-family: 'Poppins', sans-serif; background-color: #f9fafb; }
+        body { font-family: 'Poppins', sans-serif; background-color: #f9fafb; overflow-x: hidden; }
         .purple-gradient { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); }
         
         .header-cart-badge {
@@ -508,8 +508,13 @@
             renderProducts(filtered);
         });
 
+        // --- CORRECTION DU PANIER QUI S'OUVRE TOUT SEUL ---
         const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('openCart') === 'true') { setTimeout(() => { openCart(); }, 500); }
+        if (urlParams.get('openCart') === 'true') { 
+            setTimeout(() => { openCart(); }, 500); 
+            // On nettoie l'URL pour ne pas rouvrir le panier au retour
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
         if (localStorage.getItem('openCart') === 'true') {
             localStorage.removeItem('openCart');
             setTimeout(() => { openCart(); }, 500);
