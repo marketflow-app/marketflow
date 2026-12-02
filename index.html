@@ -418,7 +418,14 @@
 
         async function loadProducts() {
             const grid = document.getElementById('product-grid');
-            const { data: products, error } = await supabase.from('products').select(`*, profiles ( full_name )`).order('id', { ascending: false });
+            
+            // FILTRE : On ne récupère que les produits approuvés
+            const { data: products, error } = await supabase
+                .from('products')
+                .select(`*, profiles ( full_name )`)
+                .eq('status', 'approved')
+                .order('id', { ascending: false });
+
             if (error) {
                 grid.innerHTML = `<div class="col-span-2 bg-red-100 text-red-700 p-4 rounded-xl text-sm"><p class="font-bold">Erreur</p><p>${error.message}</p></div>`; return;
             }
@@ -508,11 +515,9 @@
             renderProducts(filtered);
         });
 
-        // --- CORRECTION DU PANIER QUI S'OUVRE TOUT SEUL ---
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('openCart') === 'true') { 
             setTimeout(() => { openCart(); }, 500); 
-            // On nettoie l'URL pour ne pas rouvrir le panier au retour
             window.history.replaceState({}, document.title, window.location.pathname);
         }
         if (localStorage.getItem('openCart') === 'true') {
