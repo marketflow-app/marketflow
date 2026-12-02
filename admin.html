@@ -18,8 +18,13 @@
 </head>
 <body class="pb-10">
 
+    <!-- ÉCRAN DE CHARGEMENT (Nouveau : empêche le flash de connexion) -->
+    <div id="loading-screen" class="fixed inset-0 bg-gray-100 flex items-center justify-center z-[60]">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+    </div>
+
     <!-- Écran de connexion -->
-    <div id="login-screen" class="fixed inset-0 bg-gray-100 flex items-center justify-center p-6 z-50">
+    <div id="login-screen" class="fixed inset-0 bg-gray-100 flex items-center justify-center p-6 z-50 hidden">
         <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-sm text-center">
             <div class="w-16 h-16 purple-gradient rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
@@ -49,7 +54,7 @@
             </div>
         </header>
 
-        <!-- Statistiques globales -->
+        <!-- Statistiques -->
         <div class="px-4 mb-6 grid grid-cols-2 gap-3">
             <div class="bg-white p-4 rounded-2xl shadow-sm">
                 <p class="text-xs text-gray-500 font-bold uppercase mb-1">Chiffre d'affaires</p>
@@ -127,14 +132,30 @@
         let allOrders = [];
         let currentOrderFilter = 'all';
 
-        // --- FONCTION POUR VÉRIFIER LE RÔLE (Utilise la fonction SQL sécurisée) ---
+        // --- FONCTION POUR VÉRIFIER LE RÔLE ---
         async function checkAdminRole() {
             const { data: roleData, error } = await supabase.rpc('get_my_role');
-            if (error) {
-                console.error("Erreur de vérification du rôle:", error);
-                return false;
-            }
+            if (error) { console.error("Erreur:", error); return false; }
             return roleData === 'admin';
+        }
+
+        // --- INITIALISATION ---
+        async function init() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                const isAdmin = await checkAdminRole();
+                if (isAdmin) {
+                    document.getElementById('loading-screen').classList.add('hidden');
+                    document.getElementById('admin-panel').classList.remove('hidden');
+                    loadStats(); loadOrders(); loadSellers(); loadProductsAdmin();
+                } else {
+                    document.getElementById('loading-screen').classList.add('hidden');
+                    document.getElementById('login-screen').classList.remove('hidden');
+                }
+            } else {
+                document.getElementById('loading-screen').classList.add('hidden');
+                document.getElementById('login-screen').classList.remove('hidden');
+            }
         }
 
         // --- CONNEXION ---
@@ -155,16 +176,12 @@
                 return;
             }
 
-            // Vérification du rôle via la fonction sécurisée
             const isAdmin = await checkAdminRole();
             
             if (isAdmin) {
                 document.getElementById('login-screen').classList.add('hidden');
                 document.getElementById('admin-panel').classList.remove('hidden');
-                loadStats();
-                loadOrders();
-                loadSellers();
-                loadProductsAdmin();
+                loadStats(); loadOrders(); loadSellers(); loadProductsAdmin();
             } else {
                 alert("Accès refusé. Vous n'êtes pas Admin.");
                 await supabase.auth.signOut();
@@ -176,18 +193,6 @@
             await supabase.auth.signOut();
             window.location.reload();
         }
-
-        // Vérifier la session au chargement (si déjà connecté)
-        supabase.auth.getSession().then(async ({ data: { session } }) => {
-            if (session) {
-                const isAdmin = await checkAdminRole();
-                if (isAdmin) {
-                    document.getElementById('login-screen').classList.add('hidden');
-                    document.getElementById('admin-panel').classList.remove('hidden');
-                    loadStats(); loadOrders(); loadSellers(); loadProductsAdmin();
-                }
-            }
-        });
 
         // --- ONGLETS ---
         window.showTab = function(tab) {
@@ -215,19 +220,10 @@
             if (sellers) document.getElementById('stat-sellers').textContent = sellers.length;
         }
 
-        // --- COMMANDES GLOBALES ---
+        // --- COMMANDES ---
         async function loadOrders() {
             const container = document.getElementById('orders-list');
-            
-            // Jointure pour avoir le nom du vendeur
-            const { data: orders, error } = await supabase
-                .from('orders')
-                .select(`
-                    *,
-                    profiles ( full_name )
-                `)
-                .order('created_at', { ascending: false });
-
+            const { data: orders, error } = await supabase.from('orders').select(`*, profiles ( full_name )`).order('created_at', { ascending: false });
             if (error) { container.innerHTML = `<div class="bg-red-100 text-red-700 p-4 rounded-xl text-sm">Erreur: ${error.message}</div>`; return; }
             allOrders = orders || [];
             renderOrders();
@@ -289,11 +285,10 @@
             loadOrders();
         }
 
-        // --- LISTE DES VENDEURS ---
+        // --- VENDEURS ---
         async function loadSellers() {
             const container = document.getElementById('sellers-list');
             const { data: sellers, error } = await supabase.from('profiles').select('*').eq('role', 'seller').order('created_at', { ascending: false });
-            
             if (error) { container.innerHTML = `<p class="text-red-500">Erreur: ${error.message}</p>`; return; }
             if (!sellers || sellers.length === 0) { container.innerHTML = '<p class="text-center text-gray-500 py-4">Aucun vendeur inscrit.</p>'; return; }
 
@@ -310,11 +305,10 @@
             });
         }
 
-        // --- PRODUITS GLOBAUX ---
+        // --- PRODUITS ---
         async function loadProductsAdmin() {
             const container = document.getElementById('products-list');
             const { data: products, error } = await supabase.from('products').select(`*, profiles ( full_name )`).order('id', { ascending: false });
-            
             if (error) { container.innerHTML = `<p class="text-red-500">Erreur: ${error.message}</p>`; return; }
             if (!products || products.length === 0) { container.innerHTML = '<p class="text-center text-gray-500 py-4">Aucun produit.</p>'; return; }
 
@@ -332,31 +326,53 @@
                             <p class="text-purple-600 font-bold text-sm">${product.price} FCFA</p>
                             <p class="text-xs text-gray-500">Vendeur: ${sellerName} | Stock: ${product.stock}</p>
                         </div>
+                        <!-- Bouton Modifier (Nouveau) -->
+                        <button onclick="openEditModal(${product.id})" class="text-blue-500 p-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        </button>
                     </div>`;
             });
         }
 
-        // --- AJOUTER UN PRODUIT (En tant qu'Admin) ---
+        // --- MODIFICATION ---
+        window.openEditModal = async function(id) {
+            const { data: product } = await supabase.from('products').select('*').eq('id', id).single();
+            if (!product) return;
+            
+            const newName = prompt("Nom du produit:", product.name);
+            if (newName === null) return;
+            const newPrice = prompt("Prix (FCFA):", product.price);
+            if (newPrice === null) return;
+            const newStock = prompt("Stock:", product.stock);
+            if (newStock === null) return;
+
+            const { error } = await supabase.from('products').update({ 
+                name: newName, price: parseFloat(newPrice), stock: parseInt(newStock) 
+            }).eq('id', id);
+
+            if (error) { alert("Erreur: " + error.message); return; }
+            alert("Produit modifié !");
+            loadProductsAdmin();
+        }
+
+        // --- AJOUTER ---
         window.addProduct = async function(event) {
             event.preventDefault();
             const { data: { user } } = await supabase.auth.getUser();
-            
             const name = document.getElementById('p-name').value;
             const price = parseFloat(document.getElementById('p-price').value);
             const stock = parseInt(document.getElementById('p-stock').value);
             const category = document.getElementById('p-category').value;
 
-            const { error } = await supabase.from('products').insert([{ 
-                name, price, stock, category, 
-                seller_id: user.id
-            }]);
-
+            const { error } = await supabase.from('products').insert([{ name, price, stock, category, seller_id: user.id }]);
             if (error) { alert("Erreur: " + error.message); return; }
             document.getElementById('product-form').reset();
             alert("Produit ajouté !");
-            loadProductsAdmin();
-            loadStats();
+            loadProductsAdmin(); loadStats();
         }
+
+        // Lancement
+        init();
     </script>
 </body>
 </html>
