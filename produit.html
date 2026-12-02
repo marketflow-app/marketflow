@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
-        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
+        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; overflow-x: hidden; }
         .purple-gradient { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); }
         .cart-badge {
             position: absolute; top: -5px; right: -5px;
@@ -18,7 +18,7 @@
         }
         .size-btn.active, .color-btn.active { border-color: #7c3aed; background-color: #f3e8ff; color: #7c3aed; }
         
-        .carousel-images { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+        .carousel-images { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -ms-overflow-style: none; }
         .carousel-images::-webkit-scrollbar { display: none; }
         .carousel-image-item { scroll-snap-align: start; flex: 0 0 100%; }
         
@@ -98,7 +98,6 @@
         updateCartBadge();
 
         window.openCart = function() {
-            // Redirige vers l'accueil avec l'ordre d'ouvrir le panier
             window.location.href = 'index.html?openCart=true';
         }
 
