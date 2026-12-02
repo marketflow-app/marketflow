@@ -18,12 +18,10 @@
 </head>
 <body class="pb-10">
 
-    <!-- ÉCRAN DE CHARGEMENT (Nouveau : empêche le flash de connexion) -->
     <div id="loading-screen" class="fixed inset-0 bg-gray-100 flex items-center justify-center z-[60]">
         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
     </div>
 
-    <!-- Écran de connexion -->
     <div id="login-screen" class="fixed inset-0 bg-gray-100 flex items-center justify-center p-6 z-50 hidden">
         <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-sm text-center">
             <div class="w-16 h-16 purple-gradient rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -41,7 +39,6 @@
         </div>
     </div>
 
-    <!-- Tableau de bord Admin -->
     <div id="admin-panel" class="hidden">
         
         <header class="purple-gradient text-white p-6 rounded-b-3xl shadow-lg mb-6">
@@ -54,7 +51,6 @@
             </div>
         </header>
 
-        <!-- Statistiques -->
         <div class="px-4 mb-6 grid grid-cols-2 gap-3">
             <div class="bg-white p-4 rounded-2xl shadow-sm">
                 <p class="text-xs text-gray-500 font-bold uppercase mb-1">Chiffre d'affaires</p>
@@ -74,14 +70,13 @@
             </div>
         </div>
 
-        <!-- Onglets -->
         <div class="flex gap-2 px-4 mb-6">
             <button onclick="showTab('orders')" id="tab-orders" class="flex-1 py-2 rounded-xl font-bold text-sm tab-active transition">Commandes</button>
             <button onclick="showTab('sellers')" id="tab-sellers" class="flex-1 py-2 rounded-xl font-bold text-sm tab-inactive transition">Vendeurs</button>
             <button onclick="showTab('products')" id="tab-products" class="flex-1 py-2 rounded-xl font-bold text-sm tab-inactive transition">Produits</button>
         </div>
 
-        <!-- Section Commandes -->
+        <!-- Commandes -->
         <div id="section-orders" class="px-4">
             <div class="flex gap-2 overflow-x-auto pb-4">
                 <button onclick="filterOrders('all')" class="filter-btn-active px-4 py-2 rounded-full text-xs font-bold bg-purple-600 text-white whitespace-nowrap">Toutes</button>
@@ -89,28 +84,27 @@
                 <button onclick="filterOrders('shipped')" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-gray-600 whitespace-nowrap">Expédiées</button>
                 <button onclick="filterOrders('delivered')" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-gray-600 whitespace-nowrap">Livrées</button>
             </div>
-            
             <div id="orders-list" class="space-y-4">
                 <p class="text-center text-gray-500 py-4">Chargement des commandes...</p>
             </div>
         </div>
 
-        <!-- Section Vendeurs -->
+        <!-- Vendeurs -->
         <div id="section-sellers" class="px-4 hidden">
             <div id="sellers-list" class="space-y-3">
                 <p class="text-center text-gray-500 py-4">Chargement des vendeurs...</p>
             </div>
         </div>
 
-        <!-- Section Produits -->
+        <!-- Produits -->
         <div id="section-products" class="px-4 hidden">
             <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
                 <h3 class="font-bold text-gray-800 mb-4">Ajouter un produit (Admin)</h3>
                 <form id="product-form" onsubmit="addProduct(event)" class="space-y-3">
-                    <input type="text" id="p-name" required placeholder="Nom du produit" class="w-full p-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
-                    <input type="number" id="p-price" required placeholder="Prix (FCFA)" class="w-full p-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
-                    <input type="number" id="p-stock" required placeholder="Stock" class="w-full p-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
-                    <input type="text" id="p-category" required placeholder="Catégorie" class="w-full p-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <input type="text" id="p-name" required placeholder="Nom du produit" class="w-full p-3 border border-gray-300 rounded-xl text-sm">
+                    <input type="number" id="p-price" required placeholder="Prix (FCFA)" class="w-full p-3 border border-gray-300 rounded-xl text-sm">
+                    <input type="number" id="p-stock" required placeholder="Stock" class="w-full p-3 border border-gray-300 rounded-xl text-sm">
+                    <input type="text" id="p-category" required placeholder="Catégorie" class="w-full p-3 border border-gray-300 rounded-xl text-sm">
                     <button type="submit" class="w-full purple-gradient text-white font-bold py-3 rounded-xl active:scale-95 transition">Ajouter</button>
                 </form>
             </div>
@@ -132,14 +126,12 @@
         let allOrders = [];
         let currentOrderFilter = 'all';
 
-        // --- FONCTION POUR VÉRIFIER LE RÔLE ---
         async function checkAdminRole() {
             const { data: roleData, error } = await supabase.rpc('get_my_role');
             if (error) { console.error("Erreur:", error); return false; }
             return roleData === 'admin';
         }
 
-        // --- INITIALISATION ---
         async function init() {
             const { data: { session } } = await supabase.auth.getSession();
             if (session) {
@@ -158,7 +150,6 @@
             }
         }
 
-        // --- CONNEXION ---
         window.handleLogin = async function(event) {
             event.preventDefault();
             const email = document.getElementById('login-email').value;
@@ -194,7 +185,6 @@
             window.location.reload();
         }
 
-        // --- ONGLETS ---
         window.showTab = function(tab) {
             const sections = ['orders', 'sellers', 'products'];
             sections.forEach(s => {
@@ -205,7 +195,6 @@
             document.getElementById(`tab-${tab}`).className = 'flex-1 py-2 rounded-xl font-bold text-sm tab-active transition';
         }
 
-        // --- STATISTIQUES ---
         async function loadStats() {
             const { data: orders } = await supabase.from('orders').select('total_amount');
             const { data: products } = await supabase.from('products').select('id');
@@ -220,7 +209,6 @@
             if (sellers) document.getElementById('stat-sellers').textContent = sellers.length;
         }
 
-        // --- COMMANDES ---
         async function loadOrders() {
             const container = document.getElementById('orders-list');
             const { data: orders, error } = await supabase.from('orders').select(`*, profiles ( full_name )`).order('created_at', { ascending: false });
@@ -285,7 +273,6 @@
             loadOrders();
         }
 
-        // --- VENDEURS ---
         async function loadSellers() {
             const container = document.getElementById('sellers-list');
             const { data: sellers, error } = await supabase.from('profiles').select('*').eq('role', 'seller').order('created_at', { ascending: false });
@@ -305,10 +292,10 @@
             });
         }
 
-        // --- PRODUITS ---
         async function loadProductsAdmin() {
             const container = document.getElementById('products-list');
             const { data: products, error } = await supabase.from('products').select(`*, profiles ( full_name )`).order('id', { ascending: false });
+            
             if (error) { container.innerHTML = `<p class="text-red-500">Erreur: ${error.message}</p>`; return; }
             if (!products || products.length === 0) { container.innerHTML = '<p class="text-center text-gray-500 py-4">Aucun produit.</p>'; return; }
 
@@ -316,46 +303,74 @@
             products.forEach(product => {
                 const mainImage = (product.images && product.images.length > 0) ? product.images[0] : product.image_url;
                 const sellerName = product.profiles?.full_name || 'Admin';
+                
+                let statusBadge = '';
+                if (product.status === 'pending') {
+                    statusBadge = '<span class="bg-yellow-100 text-yellow-700 text-xs font-bold px-2 py-1 rounded-full">En attente</span>';
+                } else if (product.status === 'approved') {
+                    statusBadge = '<span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded-full">Approuvé</span>';
+                } else if (product.status === 'rejected') {
+                    statusBadge = '<span class="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded-full">Rejeté</span>';
+                }
+
                 container.innerHTML += `
                     <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center gap-4">
                         <div class="w-16 h-16 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
                             ${mainImage ? `<img src="${mainImage}" class="w-full h-full object-cover">` : '<span class="flex items-center justify-center h-full text-2xl">👟</span>'}
                         </div>
                         <div class="flex-grow">
-                            <h4 class="font-bold text-gray-800 text-sm">${product.name}</h4>
+                            <div class="flex items-center gap-2 mb-1">
+                                <h4 class="font-bold text-gray-800 text-sm">${product.name}</h4>
+                                ${statusBadge}
+                            </div>
                             <p class="text-purple-600 font-bold text-sm">${product.price} FCFA</p>
                             <p class="text-xs text-gray-500">Vendeur: ${sellerName} | Stock: ${product.stock}</p>
                         </div>
-                        <!-- Bouton Modifier (Nouveau) -->
-                        <button onclick="openEditModal(${product.id})" class="text-blue-500 p-2">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                        </button>
+                        <div class="flex flex-col gap-1">
+                            ${product.status === 'pending' ? `
+                                <button onclick="updateProductStatus(${product.id}, 'approved')" class="bg-green-100 text-green-700 px-2 py-1 rounded-lg text-xs font-bold">Approuver</button>
+                                <button onclick="updateProductStatus(${product.id}, 'rejected')" class="bg-red-100 text-red-700 px-2 py-1 rounded-lg text-xs font-bold">Rejeter</button>
+                            ` : `
+                                <button onclick="openEditModal(${product.id})" class="text-blue-500 p-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                </button>
+                                <button onclick="deleteProduct(${product.id})" class="text-red-500 p-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            `}
+                        </div>
                     </div>`;
             });
         }
 
-        // --- MODIFICATION ---
-        window.openEditModal = async function(id) {
-            const { data: product } = await supabase.from('products').select('*').eq('id', id).single();
-            if (!product) return;
-            
-            const newName = prompt("Nom du produit:", product.name);
-            if (newName === null) return;
-            const newPrice = prompt("Prix (FCFA):", product.price);
-            if (newPrice === null) return;
-            const newStock = prompt("Stock:", product.stock);
-            if (newStock === null) return;
-
-            const { error } = await supabase.from('products').update({ 
-                name: newName, price: parseFloat(newPrice), stock: parseInt(newStock) 
-            }).eq('id', id);
-
+        window.updateProductStatus = async function(productId, newStatus) {
+            const { error } = await supabase.from('products').update({ status: newStatus }).eq('id', productId);
             if (error) { alert("Erreur: " + error.message); return; }
-            alert("Produit modifié !");
+            alert("Statut mis à jour !");
             loadProductsAdmin();
         }
 
-        // --- AJOUTER ---
+        window.deleteProduct = async function(productId) {
+            if (!confirm("Supprimer ce produit ?")) return;
+            const { error } = await supabase.from('products').delete().eq('id', productId);
+            if (error) { alert("Erreur: " + error.message); return; }
+            alert("Produit supprimé !");
+            loadProductsAdmin();
+        }
+
+        window.openEditModal = async function(id) {
+            const { data: product } = await supabase.from('products').select('*').eq('id', id).single();
+            if (!product) return;
+            const newName = prompt("Nom:", product.name);
+            if (newName === null) return;
+            const newPrice = prompt("Prix:", product.price);
+            if (newPrice === null) return;
+            const newStock = prompt("Stock:", product.stock);
+            if (newStock === null) return;
+            await supabase.from('products').update({ name: newName, price: parseFloat(newPrice), stock: parseInt(newStock) }).eq('id', id);
+            loadProductsAdmin();
+        }
+
         window.addProduct = async function(event) {
             event.preventDefault();
             const { data: { user } } = await supabase.auth.getUser();
@@ -364,14 +379,15 @@
             const stock = parseInt(document.getElementById('p-stock').value);
             const category = document.getElementById('p-category').value;
 
-            const { error } = await supabase.from('products').insert([{ name, price, stock, category, seller_id: user.id }]);
+            const { error } = await supabase.from('products').insert([{ 
+                name, price, stock, category, seller_id: user.id, status: 'approved' 
+            }]);
             if (error) { alert("Erreur: " + error.message); return; }
             document.getElementById('product-form').reset();
             alert("Produit ajouté !");
             loadProductsAdmin(); loadStats();
         }
 
-        // Lancement
         init();
     </script>
 </body>
