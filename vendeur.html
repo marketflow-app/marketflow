@@ -15,7 +15,7 @@
 </head>
 <body class="pb-10">
 
-    <!-- ÉCRAN DE CHARGEMENT (Nouveau : empêche le flash de connexion) -->
+    <!-- ÉCRAN DE CHARGEMENT -->
     <div id="loading-screen" class="fixed inset-0 bg-gray-100 flex items-center justify-center z-[60]">
         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
     </div>
@@ -118,7 +118,6 @@
         let currentUser = null;
         let isLoginMode = true;
 
-        // --- INITIALISATION ---
         async function init() {
             const { data: { session } } = await supabase.auth.getSession();
             if (session) {
@@ -129,7 +128,6 @@
             }
         }
 
-        // --- AUTHENTIFICATION ---
         window.toggleAuthMode = function() {
             isLoginMode = !isLoginMode;
             document.getElementById('name-field').classList.toggle('hidden');
@@ -171,7 +169,6 @@
             }
             currentUser = user;
             
-            // Vérifier le rôle
             const { data: profile } = await supabase.from('profiles').select('role, full_name').eq('id', user.id).single();
             
             if (profile && profile.role === 'admin') {
@@ -180,7 +177,6 @@
                 return;
             }
 
-            // Afficher le panneau vendeur
             document.getElementById('loading-screen').classList.add('hidden');
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('seller-panel').classList.remove('hidden');
@@ -195,7 +191,6 @@
             window.location.reload();
         }
 
-        // --- ONGLETS ---
         window.showTab = function(tab) {
             const productsSection = document.getElementById('section-products');
             const ordersSection = document.getElementById('section-orders');
@@ -213,7 +208,6 @@
             }
         }
 
-        // --- PRODUITS DU VENDEUR ---
         async function loadMyProducts() {
             const container = document.getElementById('products-list');
             const { data: products, error } = await supabase
@@ -228,20 +222,38 @@
             container.innerHTML = '';
             products.forEach(product => {
                 const mainImage = (product.images && product.images.length > 0) ? product.images[0] : product.image_url;
+                
+                // Badge de statut
+                let statusBadge = '';
+                if (product.status === 'pending') {
+                    statusBadge = '<span class="bg-yellow-100 text-yellow-700 text-xs font-bold px-2 py-1 rounded-full ml-2">En attente</span>';
+                } else if (product.status === 'approved') {
+                    statusBadge = '<span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded-full ml-2">En ligne</span>';
+                } else if (product.status === 'rejected') {
+                    statusBadge = '<span class="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded-full ml-2">Refusé</span>';
+                }
+
                 container.innerHTML += `
                     <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center gap-4">
                         <div class="w-16 h-16 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
                             ${mainImage ? `<img src="${mainImage}" class="w-full h-full object-cover">` : '<span class="flex items-center justify-center h-full text-2xl">👟</span>'}
                         </div>
                         <div class="flex-grow">
-                            <h4 class="font-bold text-gray-800 text-sm">${product.name}</h4>
+                            <div class="flex items-center flex-wrap gap-1">
+                                <h4 class="font-bold text-gray-800 text-sm">${product.name}</h4>
+                                ${statusBadge}
+                            </div>
                             <p class="text-purple-600 font-bold text-sm">${product.price} FCFA</p>
                             <p class="text-xs text-gray-500">Stock: ${product.stock}</p>
                         </div>
-                        <!-- Bouton Modifier (Nouveau) -->
-                        <button onclick="openEditModal(${product.id})" class="text-blue-500 p-2">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                        </button>
+                        <div class="flex flex-col gap-1">
+                            <button onclick="openEditModal(${product.id})" class="text-blue-500 p-1">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            </button>
+                            <button onclick="deleteProduct(${product.id})" class="text-red-500 p-1">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
                     </div>`;
             });
         }
@@ -276,11 +288,13 @@
                 }
             }
 
+            // Le produit est ajouté avec le statut 'pending' par défaut
             const { error } = await supabase.from('products').insert([{ 
                 name, description, price, stock, category, 
                 image_url: imageUrls[0] || '', 
                 images: imageUrls,
-                seller_id: currentUser.id 
+                seller_id: currentUser.id,
+                status: 'pending'
             }]);
 
             if (error) { alert("Erreur: " + error.message); btn.disabled = false; btn.textContent = 'Ajouter le produit'; return; }
@@ -288,12 +302,9 @@
             document.getElementById('product-form').reset();
             document.getElementById('file-label').textContent = 'Choisir des photos';
             btn.disabled = false; btn.textContent = 'Ajouter le produit';
-            alert("Produit ajouté !");
+            alert("Produit ajouté ! Il est en attente de validation par l'admin.");
             loadMyProducts();
         }
-
-        // --- MODIFICATION DE PRODUIT (Nouveau) ---
-        let allProductsAdmin = [];
 
         window.openEditModal = async function(id) {
             const { data: product } = await supabase.from('products').select('*').eq('id', id).single();
@@ -301,17 +312,13 @@
             
             const newName = prompt("Nom du produit:", product.name);
             if (newName === null) return;
-            
             const newPrice = prompt("Prix (FCFA):", product.price);
             if (newPrice === null) return;
-            
             const newStock = prompt("Stock:", product.stock);
             if (newStock === null) return;
 
             const { error } = await supabase.from('products').update({ 
-                name: newName, 
-                price: parseFloat(newPrice), 
-                stock: parseInt(newStock) 
+                name: newName, price: parseFloat(newPrice), stock: parseInt(newStock) 
             }).eq('id', id);
 
             if (error) { alert("Erreur: " + error.message); return; }
@@ -319,16 +326,17 @@
             loadMyProducts();
         }
 
-        // --- COMMANDES DU VENDEUR ---
+        window.deleteProduct = async function(id) {
+            if (!confirm("Supprimer ce produit ?")) return;
+            const { error } = await supabase.from('products').delete().eq('id', id);
+            if (error) { alert("Erreur: " + error.message); return; }
+            alert("Produit supprimé !");
+            loadMyProducts();
+        }
+
         async function loadMyOrders() {
             const container = document.getElementById('orders-list');
-            
-            const { data: orders, error } = await supabase
-                .from('orders')
-                .select('*')
-                .eq('seller_id', currentUser.id)
-                .order('created_at', { ascending: false });
-            
+            const { data: orders, error } = await supabase.from('orders').select('*').eq('seller_id', currentUser.id).order('created_at', { ascending: false });
             if (error) { container.innerHTML = `<p class="text-red-500">Erreur: ${error.message}</p>`; return; }
             if (!orders || orders.length === 0) { container.innerHTML = '<p class="text-center text-gray-500">Aucune commande pour le moment.</p>'; return; }
 
@@ -336,10 +344,7 @@
             orders.forEach(order => {
                 const date = new Date(order.created_at).toLocaleDateString('fr-FR');
                 let itemsHtml = '';
-                if (Array.isArray(order.items)) {
-                    itemsHtml = order.items.map(item => `<li>${item.quantity}x ${item.name}</li>`).join('');
-                }
-                
+                if (Array.isArray(order.items)) { itemsHtml = order.items.map(item => `<li>${item.quantity}x ${item.name}</li>`).join(''); }
                 container.innerHTML += `
                     <div class="bg-white p-4 rounded-2xl shadow-sm">
                         <div class="flex justify-between items-center mb-2">
@@ -348,15 +353,12 @@
                         </div>
                         <p class="text-sm text-gray-600">${order.customer_phone}</p>
                         <p class="text-sm text-gray-600 mb-2">${order.customer_address}</p>
-                        <div class="bg-gray-50 p-2 rounded-lg mb-2">
-                            <ul class="text-xs text-gray-600 list-disc list-inside">${itemsHtml}</ul>
-                        </div>
+                        <div class="bg-gray-50 p-2 rounded-lg mb-2"><ul class="text-xs text-gray-600 list-disc list-inside">${itemsHtml}</ul></div>
                         <p class="text-sm font-bold text-purple-600">Total: ${order.total_amount} FCFA</p>
                     </div>`;
             });
         }
 
-        // Lancement
         init();
     </script>
 </body>
