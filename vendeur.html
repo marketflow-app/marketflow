@@ -15,12 +15,10 @@
 </head>
 <body class="pb-10">
 
-    <!-- ÉCRAN DE CHARGEMENT -->
     <div id="loading-screen" class="fixed inset-0 bg-gray-100 flex items-center justify-center z-[60]">
         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
     </div>
 
-    <!-- ÉCRAN DE CONNEXION / INSCRIPTION -->
     <div id="auth-screen" class="fixed inset-0 bg-gray-100 flex items-center justify-center p-6 z-50 overflow-y-auto hidden">
         <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-sm my-8">
             <div class="w-16 h-16 purple-gradient rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -52,7 +50,6 @@
         </div>
     </div>
 
-    <!-- TABLEAU DE BORD VENDEUR -->
     <div id="seller-panel" class="hidden">
         
         <header class="purple-gradient text-white p-6 rounded-b-3xl shadow-lg mb-6">
@@ -64,6 +61,17 @@
                 <button onclick="logout()" class="bg-white/20 px-4 py-2 rounded-xl text-sm font-semibold active:scale-95 transition">Déconnexion</button>
             </div>
         </header>
+
+        <!-- BLOC WHATSAPP VENDEUR -->
+        <div class="px-4 mb-6">
+            <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-bold text-gray-800">WhatsApp Commandes</p>
+                    <p class="text-xs text-gray-500" id="whatsapp-display">Non configuré</p>
+                </div>
+                <button onclick="editWhatsApp()" class="bg-green-100 text-green-700 px-3 py-2 rounded-lg text-xs font-bold active:scale-95 transition">Modifier</button>
+            </div>
+        </div>
 
         <div class="flex gap-2 px-4 mb-6">
             <button onclick="showTab('products')" id="tab-products" class="flex-1 py-2 rounded-xl font-bold text-sm tab-active transition">Mes Produits</button>
@@ -117,6 +125,7 @@
 
         let currentUser = null;
         let isLoginMode = true;
+        let currentProfile = null;
 
         async function init() {
             const { data: { session } } = await supabase.auth.getSession();
@@ -169,7 +178,9 @@
             }
             currentUser = user;
             
-            const { data: profile } = await supabase.from('profiles').select('role, full_name').eq('id', user.id).single();
+            // On récupère le profil avec le numéro WhatsApp
+            const { data: profile } = await supabase.from('profiles').select('role, full_name, whatsapp_number').eq('id', user.id).single();
+            currentProfile = profile;
             
             if (profile && profile.role === 'admin') {
                 alert("Vous êtes Admin. Redirection vers le panneau admin.");
@@ -182,8 +193,24 @@
             document.getElementById('seller-panel').classList.remove('hidden');
             document.getElementById('seller-shop-name').textContent = profile?.full_name || 'Ma Boutique';
             
+            // Affichage du numéro WhatsApp
+            if (profile?.whatsapp_number) {
+                document.getElementById('whatsapp-display').textContent = profile.whatsapp_number;
+            }
+            
             loadMyProducts();
             loadMyOrders();
+        }
+
+        window.editWhatsApp = async function() {
+            const newNumber = prompt("Entrez votre numéro WhatsApp (format international, ex: 2250500358993):");
+            if (newNumber === null) return;
+            
+            const { error } = await supabase.from('profiles').update({ whatsapp_number: newNumber }).eq('id', currentUser.id);
+            if (error) { alert("Erreur: " + error.message); return; }
+            alert("Numéro WhatsApp mis à jour !");
+            document.getElementById('whatsapp-display').textContent = newNumber;
+            currentProfile.whatsapp_number = newNumber;
         }
 
         window.logout = async function() {
@@ -223,7 +250,6 @@
             products.forEach(product => {
                 const mainImage = (product.images && product.images.length > 0) ? product.images[0] : product.image_url;
                 
-                // Badge de statut
                 let statusBadge = '';
                 if (product.status === 'pending') {
                     statusBadge = '<span class="bg-yellow-100 text-yellow-700 text-xs font-bold px-2 py-1 rounded-full ml-2">En attente</span>';
@@ -249,6 +275,9 @@
                         <div class="flex flex-col gap-1">
                             <button onclick="openEditModal(${product.id})" class="text-blue-500 p-1">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            </button>
+                            <button onclick="manageProductImages(${product.id})" class="text-purple-500 p-1">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                             </button>
                             <button onclick="deleteProduct(${product.id})" class="text-red-500 p-1">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
@@ -288,7 +317,6 @@
                 }
             }
 
-            // Le produit est ajouté avec le statut 'pending' par défaut
             const { error } = await supabase.from('products').insert([{ 
                 name, description, price, stock, category, 
                 image_url: imageUrls[0] || '', 
@@ -302,7 +330,7 @@
             document.getElementById('product-form').reset();
             document.getElementById('file-label').textContent = 'Choisir des photos';
             btn.disabled = false; btn.textContent = 'Ajouter le produit';
-            alert("Produit ajouté ! Il est en attente de validation par l'admin.");
+            alert("Produit ajouté ! Il est en attente de validation.");
             loadMyProducts();
         }
 
@@ -324,6 +352,42 @@
             if (error) { alert("Erreur: " + error.message); return; }
             alert("Produit modifié !");
             loadMyProducts();
+        }
+
+        window.manageProductImages = async function(id) {
+            const { data: product } = await supabase.from('products').select('*').eq('id', id).single();
+            if (!product) return;
+            
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.multiple = true;
+            
+            input.onchange = async (e) => {
+                const files = e.target.files;
+                if (files.length === 0) return;
+
+                let newImages = [];
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const fileName = `${Date.now()}-${i}.${file.name.split('.').pop()}`;
+                    const { error: uploadError } = await supabase.storage.from('product-images').upload(fileName, file);
+                    if (uploadError) { alert("Erreur upload: " + uploadError.message); return; }
+                    const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(fileName);
+                    newImages.push(urlData.publicUrl);
+                }
+
+                const updatedImages = [...(product.images || []), ...newImages];
+                const { error } = await supabase.from('products').update({ 
+                    images: updatedImages, 
+                    image_url: updatedImages[0] || '' 
+                }).eq('id', id);
+
+                if (error) { alert("Erreur: " + error.message); return; }
+                alert("Photos mises à jour !");
+                loadMyProducts();
+            };
+            input.click();
         }
 
         window.deleteProduct = async function(id) {
