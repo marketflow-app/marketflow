@@ -70,7 +70,6 @@
             </div>
         </div>
 
-        <!-- Onglets (Ajout de l'onglet Bannières) -->
         <div class="flex gap-1 px-2 mb-6 overflow-x-auto">
             <button onclick="showTab('orders')" id="tab-orders" class="flex-1 py-2 rounded-xl font-bold text-xs tab-active transition whitespace-nowrap px-2">Commandes</button>
             <button onclick="showTab('sellers')" id="tab-sellers" class="flex-1 py-2 rounded-xl font-bold text-xs tab-inactive transition whitespace-nowrap px-2">Vendeurs</button>
@@ -78,7 +77,6 @@
             <button onclick="showTab('banners')" id="tab-banners" class="flex-1 py-2 rounded-xl font-bold text-xs tab-inactive transition whitespace-nowrap px-2">Bannières</button>
         </div>
 
-        <!-- Section Commandes -->
         <div id="section-orders" class="px-4">
             <div class="flex gap-2 overflow-x-auto pb-4">
                 <button onclick="filterOrders('all')" class="filter-btn-active px-4 py-2 rounded-full text-xs font-bold bg-purple-600 text-white whitespace-nowrap">Toutes</button>
@@ -91,14 +89,12 @@
             </div>
         </div>
 
-        <!-- Section Vendeurs -->
         <div id="section-sellers" class="px-4 hidden">
             <div id="sellers-list" class="space-y-3">
                 <p class="text-center text-gray-500 py-4">Chargement des vendeurs...</p>
             </div>
         </div>
 
-        <!-- Section Produits -->
         <div id="section-products" class="px-4 hidden">
             <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
                 <h3 class="font-bold text-gray-800 mb-4">Ajouter un produit (Admin)</h3>
@@ -116,7 +112,6 @@
             </div>
         </div>
 
-        <!-- Section Bannières (Nouveau) -->
         <div id="section-banners" class="px-4 hidden">
             <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
                 <h3 class="font-bold text-gray-800 mb-4">Gérer les bannières de l'accueil</h3>
@@ -362,6 +357,10 @@
                                 <button onclick="openEditModal(${product.id})" class="text-blue-500 p-2">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 </button>
+                                <!-- Bouton Photos -->
+                                <button onclick="manageProductImages(${product.id})" class="text-purple-500 p-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                </button>
                                 <button onclick="deleteProduct(${product.id})" class="text-red-500 p-2">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                 </button>
@@ -399,6 +398,42 @@
             loadProductsAdmin();
         }
 
+        window.manageProductImages = async function(id) {
+            const { data: product } = await supabase.from('products').select('*').eq('id', id).single();
+            if (!product) return;
+            
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.multiple = true;
+            
+            input.onchange = async (e) => {
+                const files = e.target.files;
+                if (files.length === 0) return;
+
+                let newImages = [];
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const fileName = `${Date.now()}-${i}.${file.name.split('.').pop()}`;
+                    const { error: uploadError } = await supabase.storage.from('product-images').upload(fileName, file);
+                    if (uploadError) { alert("Erreur upload: " + uploadError.message); return; }
+                    const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(fileName);
+                    newImages.push(urlData.publicUrl);
+                }
+
+                const updatedImages = [...(product.images || []), ...newImages];
+                const { error } = await supabase.from('products').update({ 
+                    images: updatedImages, 
+                    image_url: updatedImages[0] || '' 
+                }).eq('id', id);
+
+                if (error) { alert("Erreur: " + error.message); return; }
+                alert("Photos mises à jour !");
+                loadProductsAdmin();
+            };
+            input.click();
+        }
+
         window.addProduct = async function(event) {
             event.preventDefault();
             const { data: { user } } = await supabase.auth.getUser();
@@ -416,7 +451,6 @@
             loadProductsAdmin(); loadStats();
         }
 
-        // --- GESTION DES BANNIÈRES ---
         async function loadBanners() {
             const { data, error } = await supabase.from('settings').select('banners').eq('id', 1).single();
             if (error) return;
