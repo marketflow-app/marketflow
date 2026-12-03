@@ -52,13 +52,11 @@
     <header class="purple-gradient text-white p-6 rounded-b-3xl shadow-lg relative">
         <div class="flex justify-between items-center">
             <div class="flex items-center gap-2">
-                <!-- Nouveau logo panier professionnel (Header) -->
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 <h1 class="text-2xl font-bold">Marketflow</h1>
             </div>
             
             <button onclick="openCart()" class="relative bg-white/20 p-2.5 rounded-full active:scale-95 transition">
-                <!-- Nouveau logo panier professionnel (Bouton Header) -->
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 <span id="header-cart-badge" class="header-cart-badge hidden">0</span>
             </button>
@@ -71,7 +69,6 @@
         </div>
     </header>
 
-    <!-- Carrousel Dynamique (Bannières Admin) -->
     <div id="carousel-container" class="mt-4 carousel-container">
         <div class="carousel-slide px-4">
             <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl p-6 text-white relative overflow-hidden shadow-md h-32 flex items-center justify-center">
@@ -180,10 +177,40 @@
         </div>
     </div>
 
-    <!-- Bouton Chaîne WhatsApp Flottant -->
-    <a href="https://whatsapp.com/channel/0029Vb9JCWAAe5Vw74qdBe2H" target="_blank" class="fixed bottom-20 right-4 z-[90] bg-green-500 text-white p-4 rounded-full shadow-lg shadow-green-200 active:scale-90 transition flex items-center justify-center animate-bounce-slow">
-        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-    </a>
+    <!-- Bouton Assistant Flottant -->
+    <button onclick="toggleChat()" class="fixed bottom-20 right-4 z-[90] bg-purple-600 text-white p-4 rounded-full shadow-lg shadow-purple-200 active:scale-90 transition flex items-center justify-center animate-bounce-slow">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+    </button>
+
+    <!-- Fenêtre Chat (Cachée par défaut) -->
+    <div id="chat-modal" class="fixed inset-0 bg-black/50 z-[110] hidden flex-col justify-end">
+        <div class="bg-white w-full rounded-t-3xl p-4 max-h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h3 class="font-bold text-gray-800">Assistant Marketflow</h3>
+                </div>
+                <button onclick="toggleChat()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="flex-grow overflow-y-auto space-y-3 pb-4" id="chat-messages">
+                <div class="bg-gray-100 p-3 rounded-xl rounded-tl-none w-4/5">
+                    <p class="text-sm text-gray-800">Bonjour ! Je suis l'assistant Marketflow. Comment puis-je vous aider ?</p>
+                </div>
+            </div>
+
+            <div class="border-t pt-3 space-y-2">
+                <button onclick="chatReply('suivi')" class="w-full text-left bg-purple-50 text-purple-700 p-2 rounded-lg text-sm font-medium">📦 Suivre ma commande</button>
+                <button onclick="chatReply('paiement')" class="w-full text-left bg-purple-50 text-purple-700 p-2 rounded-lg text-sm font-medium">💳 Modes de paiement</button>
+                <button onclick="chatReply('livraison')" class="w-full text-left bg-purple-50 text-purple-700 p-2 rounded-lg text-sm font-medium">🚚 Délais de livraison</button>
+                <button onclick="chatReply('whatsapp')" class="w-full text-left bg-green-50 text-green-700 p-2 rounded-lg text-sm font-medium">💬 Rejoindre la chaîne WhatsApp</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Barre de navigation (4 boutons) -->
     <nav class="fixed bottom-0 w-full bg-white border-t border-gray-200 flex justify-around py-2 z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
@@ -500,7 +527,6 @@
             renderProducts(filtered);
         });
 
-        // --- CHARGEMENT DES BANNIÈRES DYNAMIQUES ---
         async function loadBanners() {
             const { data, error } = await supabase.from('settings').select('banners').eq('id', 1).single();
             const container = document.getElementById('carousel-container');
@@ -529,6 +555,47 @@
                         </div>
                     </div>`;
             });
+        }
+
+        window.toggleChat = function() {
+            const modal = document.getElementById('chat-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        window.chatReply = function(type) {
+            const messages = document.getElementById('chat-messages');
+            
+            let userText = '';
+            if (type === 'suivi') userText = 'Suivre ma commande';
+            if (type === 'paiement') userText = 'Modes de paiement';
+            if (type === 'livraison') userText = 'Délais de livraison';
+            if (type === 'whatsapp') userText = 'Rejoindre la chaîne WhatsApp';
+            
+            messages.innerHTML += `
+                <div class="flex justify-end">
+                    <div class="bg-purple-600 text-white p-3 rounded-xl rounded-tr-none w-4/5 text-right">
+                        <p class="text-sm">${userText}</p>
+                    </div>
+                </div>`;
+
+            let botResponse = '';
+            if (type === 'suivi') botResponse = 'Pour suivre votre commande, rendez-vous sur la page <a href="suivi.html" class="text-purple-600 font-bold underline">Suivi de commande</a> et entrez votre numéro de téléphone.';
+            if (type === 'paiement') botResponse = 'Nous acceptons : <br>• Paiement à la livraison 💵<br>• Mobile Money (Wave, Orange, MTN) 📱<br>• WhatsApp 💬';
+            if (type === 'livraison') botResponse = 'La livraison prend généralement entre 24h et 72h selon votre zone. Vous serez contacté par le vendeur pour confirmer.';
+            if (type === 'whatsapp') {
+                botResponse = 'Rejoignez notre chaîne WhatsApp pour les nouveautés et promos ! <br><a href="https://whatsapp.com/channel/0029Vb9JCWAAe5Vw74qdBe2H" target="_blank" class="inline-block mt-2 bg-green-500 text-white px-3 py-1 rounded-lg text-xs font-bold">Rejoindre la chaîne</a>';
+            }
+
+            setTimeout(() => {
+                messages.innerHTML += `
+                    <div class="bg-gray-100 p-3 rounded-xl rounded-tl-none w-4/5">
+                        <p class="text-sm text-gray-800">${botResponse}</p>
+                    </div>`;
+                messages.scrollTop = messages.scrollHeight;
+            }, 500);
+            
+            messages.scrollTop = messages.scrollHeight;
         }
 
         const urlParams = new URLSearchParams(window.location.search);
