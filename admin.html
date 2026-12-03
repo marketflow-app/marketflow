@@ -70,13 +70,15 @@
             </div>
         </div>
 
-        <div class="flex gap-2 px-4 mb-6">
-            <button onclick="showTab('orders')" id="tab-orders" class="flex-1 py-2 rounded-xl font-bold text-sm tab-active transition">Commandes</button>
-            <button onclick="showTab('sellers')" id="tab-sellers" class="flex-1 py-2 rounded-xl font-bold text-sm tab-inactive transition">Vendeurs</button>
-            <button onclick="showTab('products')" id="tab-products" class="flex-1 py-2 rounded-xl font-bold text-sm tab-inactive transition">Produits</button>
+        <!-- Onglets (Ajout de l'onglet Bannières) -->
+        <div class="flex gap-1 px-2 mb-6 overflow-x-auto">
+            <button onclick="showTab('orders')" id="tab-orders" class="flex-1 py-2 rounded-xl font-bold text-xs tab-active transition whitespace-nowrap px-2">Commandes</button>
+            <button onclick="showTab('sellers')" id="tab-sellers" class="flex-1 py-2 rounded-xl font-bold text-xs tab-inactive transition whitespace-nowrap px-2">Vendeurs</button>
+            <button onclick="showTab('products')" id="tab-products" class="flex-1 py-2 rounded-xl font-bold text-xs tab-inactive transition whitespace-nowrap px-2">Produits</button>
+            <button onclick="showTab('banners')" id="tab-banners" class="flex-1 py-2 rounded-xl font-bold text-xs tab-inactive transition whitespace-nowrap px-2">Bannières</button>
         </div>
 
-        <!-- Commandes -->
+        <!-- Section Commandes -->
         <div id="section-orders" class="px-4">
             <div class="flex gap-2 overflow-x-auto pb-4">
                 <button onclick="filterOrders('all')" class="filter-btn-active px-4 py-2 rounded-full text-xs font-bold bg-purple-600 text-white whitespace-nowrap">Toutes</button>
@@ -89,14 +91,14 @@
             </div>
         </div>
 
-        <!-- Vendeurs -->
+        <!-- Section Vendeurs -->
         <div id="section-sellers" class="px-4 hidden">
             <div id="sellers-list" class="space-y-3">
                 <p class="text-center text-gray-500 py-4">Chargement des vendeurs...</p>
             </div>
         </div>
 
-        <!-- Produits -->
+        <!-- Section Produits -->
         <div id="section-products" class="px-4 hidden">
             <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
                 <h3 class="font-bold text-gray-800 mb-4">Ajouter un produit (Admin)</h3>
@@ -114,6 +116,30 @@
             </div>
         </div>
 
+        <!-- Section Bannières (Nouveau) -->
+        <div id="section-banners" class="px-4 hidden">
+            <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
+                <h3 class="font-bold text-gray-800 mb-4">Gérer les bannières de l'accueil</h3>
+                <p class="text-sm text-gray-500 mb-4">Ces images/GIFs défileront sur la page d'accueil de la boutique.</p>
+                
+                <form id="banner-form" onsubmit="uploadBanner(event)" class="space-y-3">
+                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center">
+                        <label for="banner-file" class="cursor-pointer block">
+                            <svg class="w-8 h-8 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span id="banner-label" class="text-sm text-gray-500">Choisir une image ou un GIF</span>
+                        </label>
+                        <input type="file" id="banner-file" accept="image/*,image/gif" class="hidden" onchange="updateBannerLabel()">
+                    </div>
+                    <button type="submit" id="submit-banner-btn" class="w-full purple-gradient text-white font-bold py-3 rounded-xl active:scale-95 transition">Uploader la bannière</button>
+                </form>
+            </div>
+
+            <h3 class="font-bold text-gray-800 mb-3">Bannières actuelles</h3>
+            <div id="banners-list" class="space-y-3">
+                <p class="text-center text-gray-500 py-4">Chargement...</p>
+            </div>
+        </div>
+
     </div>
 
     <script type="module">
@@ -125,6 +151,7 @@
 
         let allOrders = [];
         let currentOrderFilter = 'all';
+        let currentBanners = [];
 
         async function checkAdminRole() {
             const { data: roleData, error } = await supabase.rpc('get_my_role');
@@ -139,7 +166,7 @@
                 if (isAdmin) {
                     document.getElementById('loading-screen').classList.add('hidden');
                     document.getElementById('admin-panel').classList.remove('hidden');
-                    loadStats(); loadOrders(); loadSellers(); loadProductsAdmin();
+                    loadStats(); loadOrders(); loadSellers(); loadProductsAdmin(); loadBanners();
                 } else {
                     document.getElementById('loading-screen').classList.add('hidden');
                     document.getElementById('login-screen').classList.remove('hidden');
@@ -172,7 +199,7 @@
             if (isAdmin) {
                 document.getElementById('login-screen').classList.add('hidden');
                 document.getElementById('admin-panel').classList.remove('hidden');
-                loadStats(); loadOrders(); loadSellers(); loadProductsAdmin();
+                loadStats(); loadOrders(); loadSellers(); loadProductsAdmin(); loadBanners();
             } else {
                 alert("Accès refusé. Vous n'êtes pas Admin.");
                 await supabase.auth.signOut();
@@ -186,13 +213,13 @@
         }
 
         window.showTab = function(tab) {
-            const sections = ['orders', 'sellers', 'products'];
+            const sections = ['orders', 'sellers', 'products', 'banners'];
             sections.forEach(s => {
                 document.getElementById(`section-${s}`).classList.add('hidden');
-                document.getElementById(`tab-${s}`).className = 'flex-1 py-2 rounded-xl font-bold text-sm tab-inactive transition';
+                document.getElementById(`tab-${s}`).className = 'flex-1 py-2 rounded-xl font-bold text-xs tab-inactive transition whitespace-nowrap px-2';
             });
             document.getElementById(`section-${tab}`).classList.remove('hidden');
-            document.getElementById(`tab-${tab}`).className = 'flex-1 py-2 rounded-xl font-bold text-sm tab-active transition';
+            document.getElementById(`tab-${tab}`).className = 'flex-1 py-2 rounded-xl font-bold text-xs tab-active transition whitespace-nowrap px-2';
         }
 
         async function loadStats() {
@@ -286,6 +313,7 @@
                         <div>
                             <h4 class="font-bold text-gray-800">${seller.full_name || 'Boutique sans nom'}</h4>
                             <p class="text-sm text-gray-500">${seller.email}</p>
+                            ${seller.whatsapp_number ? `<p class="text-xs text-green-600 font-semibold mt-1">📞 WhatsApp: ${seller.whatsapp_number}</p>` : '<p class="text-xs text-red-500 mt-1">WhatsApp non configuré</p>'}
                         </div>
                         <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">Vendeur</span>
                     </div>`;
@@ -386,6 +414,73 @@
             document.getElementById('product-form').reset();
             alert("Produit ajouté !");
             loadProductsAdmin(); loadStats();
+        }
+
+        // --- GESTION DES BANNIÈRES ---
+        async function loadBanners() {
+            const { data, error } = await supabase.from('settings').select('banners').eq('id', 1).single();
+            if (error) return;
+            currentBanners = data.banners || [];
+            renderBanners();
+        }
+
+        function renderBanners() {
+            const container = document.getElementById('banners-list');
+            if (currentBanners.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-4">Aucune bannière configurée.</p>';
+                return;
+            }
+            container.innerHTML = '';
+            currentBanners.forEach((url, index) => {
+                container.innerHTML += `
+                    <div class="bg-white p-3 rounded-2xl shadow-sm flex items-center gap-3">
+                        <div class="w-24 h-12 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                            <img src="${url}" class="w-full h-full object-cover">
+                        </div>
+                        <button onclick="deleteBanner(${index})" class="ml-auto text-red-500 p-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>`;
+            });
+        }
+
+        window.updateBannerLabel = function() {
+            const fileInput = document.getElementById('banner-file');
+            if (fileInput.files.length > 0) document.getElementById('banner-label').textContent = `📷 ${fileInput.files[0].name}`;
+        }
+
+        window.uploadBanner = async function(event) {
+            event.preventDefault();
+            const btn = document.getElementById('submit-banner-btn');
+            btn.disabled = true; btn.textContent = 'Upload...';
+            const fileInput = document.getElementById('banner-file');
+            
+            if (fileInput.files.length === 0) { alert("Choisissez un fichier."); btn.disabled = false; btn.textContent = 'Uploader'; return; }
+
+            const file = fileInput.files[0];
+            const fileName = `banner-${Date.now()}.${file.name.split('.').pop()}`;
+
+            const { error: uploadError } = await supabase.storage.from('product-images').upload(fileName, file);
+            if (uploadError) { alert("Erreur: " + uploadError.message); btn.disabled = false; btn.textContent = 'Uploader'; return; }
+
+            const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(fileName);
+            currentBanners.push(urlData.publicUrl);
+
+            const { error } = await supabase.from('settings').update({ banners: currentBanners }).eq('id', 1);
+            if (error) { alert("Erreur: " + error.message); return; }
+
+            document.getElementById('banner-form').reset();
+            document.getElementById('banner-label').textContent = 'Choisir une image ou un GIF';
+            btn.disabled = false; btn.textContent = 'Uploader la bannière';
+            alert("Bannière ajoutée !");
+            renderBanners();
+        }
+
+        window.deleteBanner = async function(index) {
+            if (!confirm("Supprimer cette bannière ?")) return;
+            currentBanners.splice(index, 1);
+            await supabase.from('settings').update({ banners: currentBanners }).eq('id', 1);
+            renderBanners();
         }
 
         init();
