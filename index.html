@@ -110,6 +110,16 @@
         </div>
     </div>
 
+    <!-- Section Vus Récemment (Nouveau) -->
+    <div id="recently-viewed-section" class="mt-6 px-4 hidden">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-gray-800 text-lg">Vus récemment</h3>
+        </div>
+        <div id="recently-viewed-grid" class="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+            <!-- Les produits s'afficheront ici -->
+        </div>
+    </div>
+
     <!-- Fenêtre Panier -->
     <div id="cart-modal" class="fixed inset-0 bg-black/50 z-[100] hidden flex-col justify-end">
         <div class="bg-white w-full rounded-t-3xl p-6 max-h-[90vh] overflow-y-auto">
@@ -294,6 +304,7 @@
                 total += item.price * item.quantity;
                 const sizeInfo = item.selectedSize ? ` - Taille ${item.selectedSize}` : '';
                 const colorInfo = item.selectedColor ? ` - ${item.selectedColor}` : '';
+                const shapeInfo = item.selectedShape ? ` - ${item.selectedShape}` : '';
                 container.innerHTML += `
                     <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-xl">
                         <div class="w-16 h-16 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
@@ -301,7 +312,7 @@
                         </div>
                         <div class="flex-grow">
                             <h4 class="font-semibold text-sm text-gray-800">${item.name}</h4>
-                            <p class="text-xs text-gray-500">${sizeInfo}${colorInfo}</p>
+                            <p class="text-xs text-gray-500">${sizeInfo}${colorInfo}${shapeInfo}</p>
                             <p class="text-purple-600 font-bold text-sm">${item.price} FCFA</p>
                         </div>
                         <div class="flex items-center gap-2 bg-white rounded-lg border border-gray-200 p-1">
@@ -357,7 +368,7 @@
 
             const itemsForDb = cart.map(item => ({
                 id: item.id, name: item.name, price: item.price, quantity: item.quantity,
-                size: item.selectedSize || null, color: item.selectedColor || null
+                size: item.selectedSize || null, color: item.selectedColor || null, shape: item.selectedShape || null
             }));
 
             const { error } = await supabase.from('orders').insert([{
@@ -557,6 +568,52 @@
             });
         }
 
+        // --- CHARGEMENT DES PRODUITS VUS RÉCEMMENT ---
+        async function loadRecentlyViewed() {
+            const container = document.getElementById('recently-viewed-section');
+            const grid = document.getElementById('recently-viewed-grid');
+            
+            let recentIds = JSON.parse(localStorage.getItem('marketflow_recently_viewed')) || [];
+            
+            if (recentIds.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            recentIds = recentIds.slice(0, 5);
+
+            const { data: products, error } = await supabase
+                .from('products')
+                .select('*')
+                .in('id', recentIds)
+                .eq('status', 'approved');
+
+            if (error || !products || products.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            grid.innerHTML = '';
+
+            const orderedProducts = recentIds.map(id => products.find(p => p.id === id)).filter(p => p);
+
+            orderedProducts.forEach(product => {
+                const imageHtml = product.image_url 
+                    ? `<img src="${product.image_url}" alt="${product.name}" class="w-full h-full object-cover">` 
+                    : `<span class="text-5xl">👟</span>`;
+
+                grid.innerHTML += `
+                    <div onclick="window.location.href='produit.html?id=${product.id}'" class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 cursor-pointer active:scale-95 transition min-w-[140px] max-w-[140px]">
+                        <div class="bg-gray-50 rounded-xl h-24 flex items-center justify-center mb-2 overflow-hidden">
+                            ${imageHtml}
+                        </div>
+                        <h4 class="font-semibold text-xs text-gray-800 truncate">${product.name}</h4>
+                        <p class="text-purple-600 font-bold text-sm mt-1">${product.price} FCFA</p>
+                    </div>`;
+            });
+        }
+
         window.toggleChat = function() {
             const modal = document.getElementById('chat-modal');
             modal.classList.toggle('hidden');
@@ -610,6 +667,7 @@
 
         loadBanners();
         loadProducts(); 
+        loadRecentlyViewed();
         updateCartUI();
     </script>
 
