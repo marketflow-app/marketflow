@@ -111,14 +111,14 @@
             </div>
         </div>
 
-        <!-- BLOC NOTIFICATIONS PUSH (MÉTHODE RADICALE) -->
+        <!-- BLOC NOTIFICATIONS PUSH (MÉTHODE CORRIGÉE) -->
         <div class="px-4 mb-6">
             <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-sm font-bold text-gray-800">Notifications Push</p>
                     <p class="text-xs text-gray-500" id="push-status">Non activées</p>
                 </div>
-                <button onclick="Notification.requestPermission().then(p => { if(p==='granted') { OneSignalDeferred.push(async (OneSignal) => { await OneSignal.login(currentUser.id); document.getElementById('push-status').textContent = '✅ Activées'; document.getElementById('push-status').classList.add('text-green-600'); }); } else { alert('Refusé'); } })" class="bg-purple-100 text-purple-700 px-3 py-2 rounded-lg text-xs font-bold active:scale-95 transition">Activer</button>
+                <button onclick="gererActivationPush()" class="bg-purple-100 text-purple-700 px-3 py-2 rounded-lg text-xs font-bold active:scale-95 transition">Activer</button>
             </div>
         </div>
 
@@ -270,6 +270,42 @@
             loadMyOrders();
             loadNotifications();
             subscribeToNotifications();
+        }
+
+        // --- NOTIFICATIONS PUSH (MÉTHODE CORRIGÉE) ---
+        window.gererActivationPush = function() {
+            // Si la permission est DÉJÀ accordée, on s'abonne directement
+            if (Notification.permission === 'granted') {
+                OneSignalDeferred.push(async function(OneSignal) {
+                    try {
+                        await OneSignal.login(currentUser.id);
+                        document.getElementById('push-status').textContent = '✅ Activées';
+                        document.getElementById('push-status').classList.add('text-green-600');
+                        alert("Notifications activées !");
+                    } catch (err) {
+                        console.error("Erreur OneSignal:", err);
+                        alert("Erreur lors de l'abonnement OneSignal.");
+                    }
+                });
+                return;
+            }
+
+            // Sinon, on demande la permission
+            Notification.requestPermission().then(function(permission) {
+                if (permission === 'granted') {
+                    OneSignalDeferred.push(async function(OneSignal) {
+                        try {
+                            await OneSignal.login(currentUser.id);
+                            document.getElementById('push-status').textContent = '✅ Activées';
+                            document.getElementById('push-status').classList.add('text-green-600');
+                        } catch (err) {
+                            console.error("Erreur OneSignal:", err);
+                        }
+                    });
+                } else {
+                    alert("Permission refusée. Va dans les paramètres de Chrome pour l'autoriser.");
+                }
+            });
         }
 
         // --- NOTIFICATIONS IN-APP ---
