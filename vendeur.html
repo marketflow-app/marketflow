@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marketflow - Espace Vendeur</title>
     
-    <!-- OneSignal SDK (Configuration corrigée) -->
+    <!-- OneSignal SDK (Configuration corrigée avec slash) -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
         window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -14,7 +14,7 @@
                 appId: "e065f418-3f32-4ac3-9e5e-5fb11449347d",
                 notifyButton: { enable: false },
                 allowLocalhostAsSecureOrigin: true,
-                serviceWorkerPath: "OneSignalSDKWorker.js",
+                serviceWorkerPath: "/marketflow/OneSignalSDKWorker.js",
                 serviceWorkerParam: { scope: "/marketflow/" }
             });
         });
@@ -274,7 +274,6 @@
 
         // --- NOTIFICATIONS PUSH (MÉTHODE CORRIGÉE) ---
         window.gererActivationPush = function() {
-            // Si la permission est DÉJÀ accordée, on s'abonne directement
             if (Notification.permission === 'granted') {
                 OneSignalDeferred.push(async function(OneSignal) {
                     try {
@@ -290,7 +289,6 @@
                 return;
             }
 
-            // Sinon, on demande la permission
             Notification.requestPermission().then(function(permission) {
                 if (permission === 'granted') {
                     OneSignalDeferred.push(async function(OneSignal) {
