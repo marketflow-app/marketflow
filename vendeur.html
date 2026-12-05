@@ -118,7 +118,7 @@
                     <p class="text-sm font-bold text-gray-800">Notifications Push</p>
                     <p class="text-xs text-gray-500" id="push-status">Non activées</p>
                 </div>
-                <button onclick="activatePush()" class="bg-purple-100 text-purple-700 px-3 py-2 rounded-lg text-xs font-bold active:scale-95 transition">Activer</button>
+                <button onclick="demanderPermissionPush()" class="bg-purple-100 text-purple-700 px-3 py-2 rounded-lg text-xs font-bold active:scale-95 transition">Activer</button>
             </div>
         </div>
 
@@ -272,24 +272,30 @@
             subscribeToNotifications();
         }
 
-        // --- NOTIFICATIONS PUSH ONESIGNAL ---
-        window.activatePush = async function() {
-            try {
-                const permission = await Notification.requestPermission();
+        // --- NOTIFICATIONS PUSH ONESIGNAL (MÉTHODE DIRECTE) ---
+        window.demanderPermissionPush = function() {
+            // On demande la permission directement, sans passer par une fonction async
+            Notification.requestPermission().then(function(permission) {
                 if (permission === 'granted') {
-                    await OneSignalDeferred.push(async function(OneSignal) {
-                        await OneSignal.Notifications.requestPermission();
-                        await OneSignal.login(currentUser.id);
+                    // Une fois la permission accordée, on demande à OneSignal de s'abonner
+                    OneSignalDeferred.push(async function(OneSignal) {
+                        try {
+                            await OneSignal.Notifications.requestPermission();
+                            await OneSignal.login(currentUser.id);
+                            document.getElementById('push-status').textContent = '✅ Activées';
+                            document.getElementById('push-status').classList.add('text-green-600');
+                        } catch (err) {
+                            console.error("Erreur OneSignal:", err);
+                            alert("Erreur lors de l'abonnement OneSignal.");
+                        }
                     });
-                    document.getElementById('push-status').textContent = '✅ Activées';
-                    document.getElementById('push-status').classList.add('text-green-600');
                 } else {
-                    alert("Vous avez refusé les notifications.");
+                    alert("Vous avez refusé les notifications. Vous pouvez les activer dans les paramètres de Chrome.");
                 }
-            } catch (err) {
-                console.error('Erreur push:', err);
-                alert("Erreur lors de l'activation.");
-            }
+            }).catch(function(err) {
+                console.error("Erreur de permission:", err);
+                alert("Erreur lors de la demande de permission.");
+            });
         }
 
         // --- NOTIFICATIONS IN-APP ---
