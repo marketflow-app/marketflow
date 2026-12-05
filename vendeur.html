@@ -58,31 +58,40 @@
                     <p class="text-sm opacity-80">Boutique</p>
                     <h1 id="seller-shop-name" class="text-xl font-bold">Ma Boutique</h1>
                 </div>
-                <button onclick="logout()" class="bg-white/20 px-4 py-2 rounded-xl text-sm font-semibold active:scale-95 transition">Déconnexion</button>
+                <div class="flex items-center gap-2">
+                    <!-- Cloche de notification -->
+                    <button onclick="toggleNotifications()" class="relative bg-white/20 p-2.5 rounded-full active:scale-95 transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                        <span id="notif-badge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                    </button>
+                    <button onclick="logout()" class="bg-white/20 px-3 py-2 rounded-xl text-xs font-semibold active:scale-95 transition">Déconnexion</button>
+                </div>
             </div>
         </header>
 
-        <!-- BLOC INFOS VENDEUR -->
-        <div class="px-4 mb-6 space-y-3">
+        <!-- Panneau des notifications -->
+        <div id="notif-panel" class="fixed inset-0 bg-black/50 z-[130] hidden flex-col justify-end">
+            <div class="bg-white w-full rounded-t-3xl p-6 max-h-[80vh] flex flex-col">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">Notifications</h3>
+                    <button onclick="toggleNotifications()" class="text-gray-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <div id="notif-list" class="flex-grow overflow-y-auto space-y-2">
+                    <p class="text-center text-gray-500 py-4">Chargement...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- BLOC WHATSAPP VENDEUR -->
+        <div class="px-4 mb-6">
             <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-sm font-bold text-gray-800">WhatsApp Commandes</p>
                     <p class="text-xs text-gray-500" id="whatsapp-display">Non configuré</p>
                 </div>
                 <button onclick="editWhatsApp()" class="bg-green-100 text-green-700 px-3 py-2 rounded-lg text-xs font-bold active:scale-95 transition">Modifier</button>
-            </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-bold text-gray-800">Localité</p>
-                    <p class="text-xs text-gray-500" id="location-display">Non configuré</p>
-                </div>
-                <button onclick="editLocation()" class="bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-xs font-bold active:scale-95 transition">Modifier</button>
-            </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-bold text-gray-800">Abonnés</p>
-                    <p class="text-xs text-gray-500" id="followers-display">0 abonné</p>
-                </div>
             </div>
         </div>
 
@@ -139,6 +148,7 @@
         let currentUser = null;
         let isLoginMode = true;
         let currentProfile = null;
+        let notificationChannel = null;
 
         async function init() {
             const { data: { session } } = await supabase.auth.getSession();
@@ -191,8 +201,7 @@
             }
             currentUser = user;
             
-            // On récupère le profil avec les infos supplémentaires
-            const { data: profile } = await supabase.from('profiles').select('role, full_name, whatsapp_number, location, followers_count').eq('id', user.id).single();
+            const { data: profile } = await supabase.from('profiles').select('role, full_name, whatsapp_number').eq('id', user.id).single();
             currentProfile = profile;
             
             if (profile && profile.role === 'admin') {
@@ -207,11 +216,90 @@
             document.getElementById('seller-shop-name').textContent = profile?.full_name || 'Ma Boutique';
             
             if (profile?.whatsapp_number) document.getElementById('whatsapp-display').textContent = profile.whatsapp_number;
-            if (profile?.location) document.getElementById('location-display').textContent = profile.location;
-            document.getElementById('followers-display').textContent = (profile?.followers_count || 0) + ' abonné(s)';
             
             loadMyProducts();
             loadMyOrders();
+            loadNotifications();
+            subscribeToNotifications();
+        }
+
+        // --- NOTIFICATIONS ---
+        async function loadNotifications() {
+            const { data: notifications, error } = await supabase
+                .from('notifications')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('created_at', { ascending: false });
+
+            if (error) { console.error(error); return; }
+
+            const unreadCount = notifications ? notifications.filter(n => !n.is_read).length : 0;
+            const badge = document.getElementById('notif-badge');
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const listContainer = document.getElementById('notif-list');
+            if (!notifications || notifications.length === 0) {
+                listContainer.innerHTML = '<p class="text-center text-gray-500 py-4">Aucune notification.</p>';
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            notifications.forEach(notif => {
+                const date = new Date(notif.created_at).toLocaleString('fr-FR');
+                const bgClass = notif.is_read ? 'bg-white' : 'bg-purple-50 border-l-4 border-purple-500';
+                
+                listContainer.innerHTML += `
+                    <div class="${bgClass} p-3 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-start">
+                            <h4 class="font-bold text-sm text-gray-800">${notif.title}</h4>
+                            <span class="text-[10px] text-gray-400">${date}</span>
+                        </div>
+                        <p class="text-xs text-gray-600 mt-1">${notif.message}</p>
+                        ${notif.related_order_id ? `<a href="#" onclick="viewOrder(${notif.related_order_id})" class="text-purple-600 text-xs font-bold mt-2 inline-block">Voir la commande →</a>` : ''}
+                        ${!notif.is_read ? `<button onclick="markAsRead(${notif.id})" class="text-xs text-gray-400 mt-1 hover:text-purple-600">Marquer comme lu</button>` : ''}
+                    </div>`;
+            });
+        }
+
+        window.markAsRead = async function(id) {
+            await supabase.from('notifications').update({ is_read: true }).eq('id', id);
+            loadNotifications();
+        }
+
+        window.viewOrder = function(orderId) {
+            // Rediriger vers l'onglet commandes
+            showTab('orders');
+            toggleNotifications();
+        }
+
+        window.toggleNotifications = function() {
+            const panel = document.getElementById('notif-panel');
+            panel.classList.toggle('hidden');
+            panel.classList.toggle('flex');
+        }
+
+        function subscribeToNotifications() {
+            if (notificationChannel) return;
+            
+            notificationChannel = supabase
+                .channel('vendeur-notifications')
+                .on(
+                    'postgres_changes',
+                    { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${currentUser.id}` },
+                    (payload) => {
+                        loadNotifications();
+                        // Petit effet visuel sur la cloche
+                        const bell = document.querySelector('button[onclick="toggleNotifications()"]');
+                        bell.classList.add('animate-bounce');
+                        setTimeout(() => bell.classList.remove('animate-bounce'), 1000);
+                    }
+                )
+                .subscribe();
         }
 
         window.editWhatsApp = async function() {
@@ -223,17 +311,6 @@
             alert("Numéro WhatsApp mis à jour !");
             document.getElementById('whatsapp-display').textContent = newNumber;
             currentProfile.whatsapp_number = newNumber;
-        }
-
-        window.editLocation = async function() {
-            const newLoc = prompt("Entrez votre localité (ex: Abidjan, Cocody):");
-            if (newLoc === null) return;
-            
-            const { error } = await supabase.from('profiles').update({ location: newLoc }).eq('id', currentUser.id);
-            if (error) { alert("Erreur: " + error.message); return; }
-            alert("Localité mise à jour !");
-            document.getElementById('location-display').textContent = newLoc;
-            currentProfile.location = newLoc;
         }
 
         window.logout = async function() {
@@ -429,7 +506,6 @@
                 let itemsHtml = '';
                 if (Array.isArray(order.items)) { itemsHtml = order.items.map(item => `<li>${item.quantity}x ${item.name}</li>`).join(''); }
                 
-                // Nettoyage du numéro de téléphone pour WhatsApp (on enlève les espaces et le +)
                 const cleanPhone = (order.customer_phone || '').replace(/[\s\+]/g, '');
 
                 container.innerHTML += `
@@ -443,7 +519,6 @@
                         <div class="bg-gray-50 p-2 rounded-lg mb-3"><ul class="text-xs text-gray-600 list-disc list-inside">${itemsHtml}</ul></div>
                         <p class="text-sm font-bold text-purple-600 mb-3">Total: ${order.total_amount} FCFA</p>
                         
-                        <!-- Boutons de contact client -->
                         <div class="flex gap-2">
                             <a href="tel:${cleanPhone}" class="flex-1 bg-blue-50 text-blue-700 font-bold py-2 rounded-lg text-xs flex items-center justify-center gap-1 active:scale-95 transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
