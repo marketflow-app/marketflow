@@ -4,6 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marketflow - Espace Vendeur</title>
+    
+    <!-- OneSignal SDK -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.init({
+                appId: "e065f418-3f32-4ac3-9e5e-5fb11449347d",
+                notifyButton: { enable: false },
+                allowLocalhostAsSecureOrigin: true
+            });
+        });
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
@@ -59,7 +73,6 @@
                     <h1 id="seller-shop-name" class="text-xl font-bold">Ma Boutique</h1>
                 </div>
                 <div class="flex items-center gap-2">
-                    <!-- Cloche de notification -->
                     <button onclick="toggleNotifications()" class="relative bg-white/20 p-2.5 rounded-full active:scale-95 transition">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
                         <span id="notif-badge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
@@ -69,7 +82,7 @@
             </div>
         </header>
 
-        <!-- Panneau des notifications -->
+        <!-- Panneau Notifications -->
         <div id="notif-panel" class="fixed inset-0 bg-black/50 z-[130] hidden flex-col justify-end">
             <div class="bg-white w-full rounded-t-3xl p-6 max-h-[80vh] flex flex-col">
                 <div class="flex justify-between items-center mb-4">
@@ -81,6 +94,17 @@
                 <div id="notif-list" class="flex-grow overflow-y-auto space-y-2">
                     <p class="text-center text-gray-500 py-4">Chargement...</p>
                 </div>
+            </div>
+        </div>
+
+        <!-- BLOC NOTIFICATIONS PUSH -->
+        <div class="px-4 mb-6">
+            <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-bold text-gray-800">Notifications Push</p>
+                    <p class="text-xs text-gray-500" id="push-status">Non activées</p>
+                </div>
+                <button onclick="activatePush()" class="bg-purple-100 text-purple-700 px-3 py-2 rounded-lg text-xs font-bold active:scale-95 transition">Activer</button>
             </div>
         </div>
 
@@ -223,7 +247,27 @@
             subscribeToNotifications();
         }
 
-        // --- NOTIFICATIONS ---
+        // --- NOTIFICATIONS PUSH ONESIGNAL ---
+        window.activatePush = async function() {
+            try {
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    await OneSignalDeferred.push(async function(OneSignal) {
+                        await OneSignal.Notifications.requestPermission();
+                        await OneSignal.login(currentUser.id); // Lier l'utilisateur pour cibler les notifs
+                    });
+                    document.getElementById('push-status').textContent = '✅ Activées';
+                    document.getElementById('push-status').classList.add('text-green-600');
+                } else {
+                    alert("Vous avez refusé les notifications.");
+                }
+            } catch (err) {
+                console.error('Erreur push:', err);
+                alert("Erreur lors de l'activation.");
+            }
+        }
+
+        // --- NOTIFICATIONS IN-APP ---
         async function loadNotifications() {
             const { data: notifications, error } = await supabase
                 .from('notifications')
@@ -260,7 +304,6 @@
                             <span class="text-[10px] text-gray-400">${date}</span>
                         </div>
                         <p class="text-xs text-gray-600 mt-1">${notif.message}</p>
-                        ${notif.related_order_id ? `<a href="#" onclick="viewOrder(${notif.related_order_id})" class="text-purple-600 text-xs font-bold mt-2 inline-block">Voir la commande →</a>` : ''}
                         ${!notif.is_read ? `<button onclick="markAsRead(${notif.id})" class="text-xs text-gray-400 mt-1 hover:text-purple-600">Marquer comme lu</button>` : ''}
                     </div>`;
             });
@@ -269,12 +312,6 @@
         window.markAsRead = async function(id) {
             await supabase.from('notifications').update({ is_read: true }).eq('id', id);
             loadNotifications();
-        }
-
-        window.viewOrder = function(orderId) {
-            // Rediriger vers l'onglet commandes
-            showTab('orders');
-            toggleNotifications();
         }
 
         window.toggleNotifications = function() {
@@ -293,7 +330,6 @@
                     { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${currentUser.id}` },
                     (payload) => {
                         loadNotifications();
-                        // Petit effet visuel sur la cloche
                         const bell = document.querySelector('button[onclick="toggleNotifications()"]');
                         bell.classList.add('animate-bounce');
                         setTimeout(() => bell.classList.remove('animate-bounce'), 1000);
