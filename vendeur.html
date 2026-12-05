@@ -18,6 +18,18 @@
         });
     </script>
 
+    <!-- ERUDA CONSOLE POUR MOBILE -->
+    <script>
+        (function() {
+            var src = 'https://cdn.jsdelivr.net/npm/eruda';
+            if (!/eruda=true/.test(window.location) && localStorage.getItem('active-eruda') !== 'true') return;
+            var script = document.createElement('script');
+            script.src = src;
+            script.onload = function() { eruda.init(); };
+            document.body.appendChild(script);
+        })();
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
@@ -240,6 +252,17 @@
             document.getElementById('seller-shop-name').textContent = profile?.full_name || 'Ma Boutique';
             
             if (profile?.whatsapp_number) document.getElementById('whatsapp-display').textContent = profile.whatsapp_number;
+            
+            // Vérifier si les push sont déjà activés
+            setTimeout(() => {
+                OneSignalDeferred.push(async function(OneSignal) {
+                    const isSubscribed = OneSignal.User.PushSubscription.id;
+                    if (isSubscribed) {
+                        document.getElementById('push-status').textContent = '✅ Activées';
+                        document.getElementById('push-status').classList.add('text-green-600');
+                    }
+                });
+            }, 2000);
             
             loadMyProducts();
             loadMyOrders();
