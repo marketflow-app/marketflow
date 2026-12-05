@@ -1,7 +1,7 @@
 // Importation du SDK OneSignal pour les notifications push
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-const CACHE_NAME = 'marketflow-v87'; // Nouvelle version
+const CACHE_NAME = 'marketflow-v92'; // Nouvelle version
 const ASSETS = [
   '/marketflow/',
   '/marketflow/index.html',
