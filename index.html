@@ -9,6 +9,19 @@
     <meta name="theme-color" content="#7c3aed">
     <link rel="apple-touch-icon" href="icon-192.png">
     
+    <!-- OneSignal SDK -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.init({
+                appId: "e065f418-3f32-4ac3-9e5e-5fb11449347d",
+                notifyButton: { enable: false },
+                allowLocalhostAsSecureOrigin: true
+            });
+        });
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
@@ -69,7 +82,6 @@
         </div>
     </header>
 
-    <!-- Carrousel Dynamique -->
     <div id="carousel-container" class="mt-4 carousel-container">
         <div class="carousel-slide px-4">
             <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl p-6 text-white relative overflow-hidden shadow-md h-32 flex items-center justify-center">
@@ -110,7 +122,6 @@
             <p class="col-span-2 text-center text-gray-500 py-4">Chargement des produits...</p>
         </div>
         
-        <!-- Bouton Voir Plus -->
         <div id="load-more-container" class="mt-6 text-center hidden">
             <button onclick="loadMoreProducts()" class="bg-purple-100 text-purple-700 font-bold py-3 px-6 rounded-xl active:scale-95 transition shadow-sm">
                 Voir plus de produits
