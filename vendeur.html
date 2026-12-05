@@ -13,7 +13,9 @@
             await OneSignal.init({
                 appId: "e065f418-3f32-4ac3-9e5e-5fb11449347d",
                 notifyButton: { enable: false },
-                allowLocalhostAsSecureOrigin: true
+                allowLocalhostAsSecureOrigin: true,
+                serviceWorkerPath: "marketflow/OneSignalSDKWorker.js",
+                serviceWorkerParam: { scope: "/marketflow/" }
             });
         });
     </script>
@@ -277,7 +279,7 @@
                 if (permission === 'granted') {
                     await OneSignalDeferred.push(async function(OneSignal) {
                         await OneSignal.Notifications.requestPermission();
-                        await OneSignal.login(currentUser.id); // Lier l'utilisateur pour cibler les notifs
+                        await OneSignal.login(currentUser.id);
                     });
                     document.getElementById('push-status').textContent = '✅ Activées';
                     document.getElementById('push-status').classList.add('text-green-600');
