@@ -4,6 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marketflow - Super Admin</title>
+    
+    <!-- OneSignal SDK -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.init({
+                appId: "e065f418-3f32-4ac3-9e5e-5fb11449347d",
+                notifyButton: { enable: false },
+                allowLocalhostAsSecureOrigin: true
+            });
+        });
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
@@ -48,7 +62,6 @@
                     <h1 class="text-2xl font-bold">Marketflow Global</h1>
                 </div>
                 <div class="flex items-center gap-2">
-                    <!-- Cloche Notification -->
                     <button onclick="toggleNotifications()" class="relative bg-white/20 p-2.5 rounded-full active:scale-95 transition">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
                         <span id="notif-badge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
@@ -58,7 +71,6 @@
             </div>
         </header>
 
-        <!-- Panneau Notifications -->
         <div id="notif-panel" class="fixed inset-0 bg-black/50 z-[130] hidden flex-col justify-end">
             <div class="bg-white w-full rounded-t-3xl p-6 max-h-[80vh] flex flex-col">
                 <div class="flex justify-between items-center mb-4">
@@ -99,7 +111,6 @@
             <button onclick="showTab('banners')" id="tab-banners" class="flex-1 py-2 rounded-xl font-bold text-xs tab-inactive transition whitespace-nowrap px-2">Bannières</button>
         </div>
 
-        <!-- Section Commandes -->
         <div id="section-orders" class="px-4">
             <div class="flex gap-2 overflow-x-auto pb-4">
                 <button onclick="filterOrders('all')" class="filter-btn-active px-4 py-2 rounded-full text-xs font-bold bg-purple-600 text-white whitespace-nowrap">Toutes</button>
@@ -112,14 +123,12 @@
             </div>
         </div>
 
-        <!-- Section Vendeurs -->
         <div id="section-sellers" class="px-4 hidden">
             <div id="sellers-list" class="space-y-3">
                 <p class="text-center text-gray-500 py-4">Chargement des vendeurs...</p>
             </div>
         </div>
 
-        <!-- Section Produits -->
         <div id="section-products" class="px-4 hidden">
             <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
                 <h3 class="font-bold text-gray-800 mb-4">Ajouter un produit (Admin)</h3>
@@ -137,7 +146,6 @@
             </div>
         </div>
 
-        <!-- Section Bannières -->
         <div id="section-banners" class="px-4 hidden">
             <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
                 <h3 class="font-bold text-gray-800 mb-4">Gérer les bannières de l'accueil</h3>
@@ -236,14 +244,14 @@
             }
         }
 
-        // --- NOTIFICATIONS (CORRIGÉES) ---
+        // --- NOTIFICATIONS IN-APP ---
         async function loadNotifications() {
             if (!currentUser) return;
             
-            // On récupère TOUTES les notifications pour l'admin
             const { data: notifications, error } = await supabase
                 .from('notifications')
                 .select('*')
+                .eq('user_id', currentUser.id)
                 .order('created_at', { ascending: false });
 
             if (error) { console.error("Erreur lecture notif:", error); return; }
@@ -298,9 +306,8 @@
                 .channel('admin-notifications')
                 .on(
                     'postgres_changes',
-                    { event: 'INSERT', schema: 'public', table: 'notifications' }, // Sans filtre
+                    { event: 'INSERT', schema: 'public', table: 'notifications' },
                     (payload) => {
-                        console.log('Nouvelle notif reçue:', payload);
                         loadNotifications();
                         const bell = document.querySelector('button[onclick="toggleNotifications()"]');
                         if(bell) {
