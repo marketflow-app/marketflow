@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marketflow-v108'; // Nouvelle version
+const CACHE_NAME = 'marketflow-v111'; // Nouvelle version
 const ASSETS = [
   '/marketflow/',
   '/marketflow/index.html',
@@ -63,4 +63,34 @@ self.addEventListener('activate', (event) => {
       return self.clients.claim();
     })
   );
+});
+
+// --- GESTION DES NOTIFICATIONS PUSH ---
+self.addEventListener('push', (event) => {
+    let data = { title: 'Marketflow', body: 'Nouvelle notification', url: '/vendeur.html' };
+    
+    try {
+        data = event.data.json();
+    } catch (e) {
+        console.log('Erreur parsing push:', e);
+    }
+
+    const options = {
+        body: data.body,
+        icon: '/marketflow/icon-192.png',
+        badge: '/marketflow/icon-192.png',
+        data: { url: data.url || '/vendeur.html' }
+    };
+
+    event.waitUntil(
+        self.registration.showNotification(data.title, options)
+    );
+});
+
+// Gérer le clic sur la notification
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(
+        clients.openWindow(event.notification.data.url || '/vendeur.html')
+    );
 });
