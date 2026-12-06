@@ -4,34 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marketflow - Espace Vendeur</title>
-    
-    <!-- OneSignal SDK (Configuration corrigée pour sous-dossier GitHub Pages) -->
-    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-    <script>
-        window.OneSignalDeferred = window.OneSignalDeferred || [];
-        OneSignalDeferred.push(async function(OneSignal) {
-            await OneSignal.init({
-                appId: "e065f418-3f32-4ac3-9e5e-5fb11449347d",
-                notifyButton: { enable: false },
-                allowLocalhostAsSecureOrigin: true,
-                serviceWorkerPath: "marketflow/OneSignalSDKWorker.js",
-                serviceWorkerParam: { scope: "/marketflow/" }
-            });
-        });
-    </script>
-
-    <!-- ERUDA CONSOLE POUR MOBILE -->
-    <script>
-        (function() {
-            var src = 'https://cdn.jsdelivr.net/npm/eruda';
-            if (!/eruda=true/.test(window.location) && localStorage.getItem('active-eruda') !== 'true') return;
-            var script = document.createElement('script');
-            script.src = src;
-            script.onload = function() { eruda.init(); };
-            document.body.appendChild(script);
-        })();
-    </script>
-
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
@@ -108,17 +80,6 @@
                 <div id="notif-list" class="flex-grow overflow-y-auto space-y-2">
                     <p class="text-center text-gray-500 py-4">Chargement...</p>
                 </div>
-            </div>
-        </div>
-
-        <!-- BLOC NOTIFICATIONS PUSH -->
-        <div class="px-4 mb-6">
-            <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-bold text-gray-800">Notifications Push</p>
-                    <p class="text-xs text-gray-500" id="push-status">Non activées</p>
-                </div>
-                <button onclick="gererActivationPush()" class="bg-purple-100 text-purple-700 px-3 py-2 rounded-lg text-xs font-bold active:scale-95 transition">Activer</button>
             </div>
         </div>
 
@@ -255,55 +216,10 @@
             
             if (profile?.whatsapp_number) document.getElementById('whatsapp-display').textContent = profile.whatsapp_number;
             
-            // Vérifier si les push sont déjà activés
-            setTimeout(() => {
-                OneSignalDeferred.push(async function(OneSignal) {
-                    const isSubscribed = OneSignal.User.PushSubscription.id;
-                    if (isSubscribed) {
-                        document.getElementById('push-status').textContent = '✅ Activées';
-                        document.getElementById('push-status').classList.add('text-green-600');
-                    }
-                });
-            }, 2000);
-            
             loadMyProducts();
             loadMyOrders();
             loadNotifications();
             subscribeToNotifications();
-        }
-
-        // --- NOTIFICATIONS PUSH (MÉTHODE CORRIGÉE) ---
-        window.gererActivationPush = function() {
-            if (Notification.permission === 'granted') {
-                OneSignalDeferred.push(async function(OneSignal) {
-                    try {
-                        await OneSignal.login(currentUser.id);
-                        document.getElementById('push-status').textContent = '✅ Activées';
-                        document.getElementById('push-status').classList.add('text-green-600');
-                        alert("Notifications activées !");
-                    } catch (err) {
-                        console.error("Erreur OneSignal:", err);
-                        alert("Erreur lors de l'abonnement OneSignal.");
-                    }
-                });
-                return;
-            }
-
-            Notification.requestPermission().then(function(permission) {
-                if (permission === 'granted') {
-                    OneSignalDeferred.push(async function(OneSignal) {
-                        try {
-                            await OneSignal.login(currentUser.id);
-                            document.getElementById('push-status').textContent = '✅ Activées';
-                            document.getElementById('push-status').classList.add('text-green-600');
-                        } catch (err) {
-                            console.error("Erreur OneSignal:", err);
-                        }
-                    });
-                } else {
-                    alert("Permission refusée. Va dans les paramètres de Chrome pour l'autoriser.");
-                }
-            });
         }
 
         // --- NOTIFICATIONS IN-APP ---
