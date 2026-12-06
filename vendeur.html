@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marketflow - Espace Vendeur</title>
+    
+    <!-- Clé VAPID Publique -->
+    <script>
+        const VAPID_PUBLIC_KEY = "BDP6u1hlQ_xx1VpwAHJKAC3ABpX2UnkdtiEwr5XrPHtFQ_XWXvkyu92_PImKqLxBSxiDZx8yanGYxTT4T3bhSl4";
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
@@ -80,6 +86,17 @@
                 <div id="notif-list" class="flex-grow overflow-y-auto space-y-2">
                     <p class="text-center text-gray-500 py-4">Chargement...</p>
                 </div>
+            </div>
+        </div>
+
+        <!-- BLOC NOTIFICATIONS PUSH -->
+        <div class="px-4 mb-6">
+            <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-bold text-gray-800">Notifications Push</p>
+                    <p class="text-xs text-gray-500" id="push-status">Non activées</p>
+                </div>
+                <button onclick="subscribeToPush()" class="bg-purple-100 text-purple-700 px-3 py-2 rounded-lg text-xs font-bold active:scale-95 transition">Activer</button>
             </div>
         </div>
 
@@ -220,6 +237,57 @@
             loadMyOrders();
             loadNotifications();
             subscribeToNotifications();
+        }
+
+        // --- ABONNEMENT AUX NOTIFICATIONS PUSH ---
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = atob(base64);
+            return Uint8Array.from([...rawData].map(char => char.charCodeAt(0)));
+        }
+
+        window.subscribeToPush = async function() {
+            if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+                alert("Ton navigateur ne supporte pas les notifications push.");
+                return;
+            }
+
+            try {
+                const permission = await Notification.requestPermission();
+                if (permission !== 'granted') {
+                    alert("Tu as refusé les notifications.");
+                    return;
+                }
+
+                const registration = await navigator.serviceWorker.ready;
+                
+                const subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+                });
+
+                const { error } = await supabase
+                    .from('push_subscriptions')
+                    .insert([{ 
+                        user_id: currentUser.id, 
+                        subscription: subscription.toJSON() 
+                    }]);
+
+                if (error) {
+                    console.error("Erreur Supabase:", error);
+                    alert("Erreur lors de l'enregistrement de l'abonnement.");
+                    return;
+                }
+
+                document.getElementById('push-status').textContent = '✅ Activées';
+                document.getElementById('push-status').classList.add('text-green-600');
+                alert("Alertes activées ! Tu recevras les notifications même hors de l'app.");
+                
+            } catch (err) {
+                console.error("Erreur push:", err);
+                alert("Erreur: " + err.message);
+            }
         }
 
         // --- NOTIFICATIONS IN-APP ---
