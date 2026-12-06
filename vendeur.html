@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marketflow - Espace Vendeur</title>
     
-    <!-- OneSignal SDK (Configuration corrigée avec slash) -->
+    <!-- OneSignal SDK (Configuration corrigée pour sous-dossier GitHub Pages) -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
         window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -14,7 +14,7 @@
                 appId: "e065f418-3f32-4ac3-9e5e-5fb11449347d",
                 notifyButton: { enable: false },
                 allowLocalhostAsSecureOrigin: true,
-                serviceWorkerPath: "/marketflow/OneSignalSDKWorker.js",
+                serviceWorkerPath: "marketflow/OneSignalSDKWorker.js",
                 serviceWorkerParam: { scope: "/marketflow/" }
             });
         });
