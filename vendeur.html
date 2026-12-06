@@ -233,13 +233,27 @@
             
             if (profile?.whatsapp_number) document.getElementById('whatsapp-display').textContent = profile.whatsapp_number;
             
+            // Vérifier si un abonnement push existe déjà
+            setTimeout(async () => {
+                try {
+                    const registration = await navigator.serviceWorker.ready;
+                    const subscription = await registration.pushManager.getSubscription();
+                    if (subscription) {
+                        document.getElementById('push-status').textContent = '✅ Activées';
+                        document.getElementById('push-status').classList.add('text-green-600');
+                    }
+                } catch (e) {
+                    console.log('Erreur vérif push:', e);
+                }
+            }, 2000);
+            
             loadMyProducts();
             loadMyOrders();
             loadNotifications();
             subscribeToNotifications();
         }
 
-        // --- ABONNEMENT AUX NOTIFICATIONS PUSH ---
+        // --- ABONNEMENT AUX NOTIFICATIONS PUSH (CORRIGÉ) ---
         function urlBase64ToUint8Array(base64String) {
             const padding = '='.repeat((4 - base64String.length % 4) % 4);
             const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -253,6 +267,11 @@
                 return;
             }
 
+            if (!currentUser) {
+                alert("Tu dois être connecté pour activer les notifications.");
+                return;
+            }
+
             try {
                 const permission = await Notification.requestPermission();
                 if (permission !== 'granted') {
@@ -262,21 +281,30 @@
 
                 const registration = await navigator.serviceWorker.ready;
                 
-                const subscription = await registration.pushManager.subscribe({
-                    userVisibleOnly: true,
-                    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-                });
+                // Vérifier s'il y a déjà un abonnement actif
+                let subscription = await registration.pushManager.getSubscription();
 
+                if (!subscription) {
+                    subscription = await registration.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+                    });
+                }
+
+                // Utiliser UPSERT pour mettre à jour ou insérer
                 const { error } = await supabase
                     .from('push_subscriptions')
-                    .insert([{ 
-                        user_id: currentUser.id, 
-                        subscription: subscription.toJSON() 
-                    }]);
+                    .upsert(
+                        { 
+                            user_id: currentUser.id, 
+                            subscription: subscription.toJSON() 
+                        },
+                        { onConflict: 'user_id, subscription->>endpoint' }
+                    );
 
                 if (error) {
                     console.error("Erreur Supabase:", error);
-                    alert("Erreur lors de l'enregistrement de l'abonnement.");
+                    alert("Erreur lors de l'enregistrement : " + error.message);
                     return;
                 }
 
