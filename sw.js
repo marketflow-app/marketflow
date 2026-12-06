@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marketflow-v107'; // Nouvelle version
+const CACHE_NAME = 'marketflow-v108'; // Nouvelle version
 const ASSETS = [
   '/marketflow/',
   '/marketflow/index.html',
@@ -23,10 +23,9 @@ self.addEventListener('install', (event) => {
 
 // Interception des requêtes pour servir depuis le cache si hors ligne
 self.addEventListener('fetch', (event) => {
-  // Ne pas intercepter les requêtes vers Supabase, EmailJS ou OneSignal
+  // Ne pas intercepter les requêtes vers Supabase ou EmailJS
   if (event.request.url.includes('supabase.co') || 
-      event.request.url.includes('emailjs') || 
-      event.request.url.includes('onesignal')) {
+      event.request.url.includes('emailjs')) {
     return;
   }
 
